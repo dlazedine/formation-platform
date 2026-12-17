@@ -285,9 +285,9 @@
     </div>
     <div>
       <h4>👤 إدارة المنصة</h4>
-      <p><b>المدير:</b> <span id="footerAdmin">—</span></p>
+      <p><b>المشرف العام:</b> <span id="footerAdmin">—</span></p>
       <p><b>البريد:</b> <span id="footerEmail">—</span></p>
-      <p><b>الجهة المشرفة:</b> المفتشية العامة — المقاطعة الثانية/قسنطينة/الهلالي درويش</p>
+      <p><b>الجهة المشرفة:</b>المفتشية العامة — المقاطعة الثانية/قسنطينة</p>
     </div>
     <div>
       <h4>📌 معلومات</h4>
@@ -608,8 +608,8 @@ async function afterLogin(){
   const isAdmin = currentUser.role==="admin";
   document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden", !isAdmin));
   document.querySelectorAll(".user-only").forEach(el=>el.classList.toggle("hidden", isAdmin));
-  document.getElementById("footerAdmin").textContent = isAdmin ? "المدير العام" : "لهلالي درويش";
-  document.getElementById("footerEmail").textContent = "lehlaliazedine68@gmail.com";
+  document.getElementById("footerAdmin").textContent = isAdmin ? "لهلالي درويش" : "المدير العام";
+   document.getElementById("footerEmail").textContent = "lehlaliazedine68@gmail.com";
   await loadUnits();
   if(!units.length && isAdmin){
     for(const u of ORIGINAL_DATA){
