@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-me";
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const MAIL_FROM = process.env.MAIL_FROM || "onboarding@resend.dev";
-const APP_NAME = "منصة التكوين المتخصص";
+const APP_NAME = " منصة التّكوين التّحضيري والمتخصص";
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
