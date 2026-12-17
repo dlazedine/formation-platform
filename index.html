@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منصة التكوين التحضيري والمتخصص — وزارة التربية الوطنية</title>
+<title>منصة التّكوين التّحضيري والمتخصص — وزارة التربية الوطنية</title>
 <style>
   :root{
     --green:#0b5d3b; --green-d:#073d27; --green-l:#e8f3ee;
@@ -162,9 +162,9 @@
     </svg>
   </div>
   <div>
-    <h1>منصة التكوين التحضيري والمتخصص</h1>
+    <h1>منصة التّكوين التّحضيري والمتخصص</h1>
     <p>الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</p>
-    <p>المفتشية العامة — المقاطعة الثانية - قسنطينة | 2027</p>
+    <p>المفتشية العامة — المقاطعة الثانية - قسنطينة 2026 / 2027</p>
   </div>
   <div class="user-chip hidden" id="userChip">
     <span id="userName"></span>
@@ -176,7 +176,7 @@
 <!-- ============ شاشة المصادقة ============ -->
 <div id="authScreen" class="auth-wrap">
   <h2>مرحباً بكم</h2>
-  <p class="sub">سجّل للوصول إلى محتوى التكوين التحضيري والمتخصص</p>
+  <p class="sub">سجّل للوصول إلى محتوى التّكوين التّحضيري والمتخصص</p>
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="switchTab('login')">دخول</button>
     <button id="tabReg" onclick="switchTab('reg')">تسجيل جديد</button>
@@ -287,15 +287,15 @@
       <h4>👤 إدارة المنصة</h4>
       <p><b>المدير:</b> <span id="footerAdmin">—</span></p>
       <p><b>البريد:</b> <span id="footerEmail">—</span></p>
-      <p><b>الجهة المشرفة:</b> المعهد الوطني لتكوين مستخدمي التربية وتحسين مستواهم — الحراش</p>
+      <p><b>الجهة المشرفة:</b> المفتشية العامة — المقاطعة الثانية/قسنطينة/الهلالي درويش</p>
     </div>
     <div>
       <h4>📌 معلومات</h4>
       <p>الإصدار: 1.0 — 2025</p>
-      <p>جميع الحقوق محفوظة © وزارة التربية الوطنية</p>
+      <p>جميع الحقوق محفوظة © المقاطعة الثانية قسنطينة الهلالي درويش وزارة التربية الوطنية</p>
     </div>
   </div>
-  <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</div>
+  <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية — المفتشية العامة </div>
 </footer>
 
 <!-- Modal: unit -->
@@ -939,7 +939,7 @@ function buildSummaryHTML(){
     <div style="font-size:13px;color:#0b5d3b">وزارة التربية الوطنية</div>
     <div style="font-size:12px;color:#666">المفتشية العامة — المقاطعة الثانية - قسنطينة</div>
   </div>`;
-  html += `<h1>ملخص التكوين المتخصص</h1>`;
+  html += `<h1>ملخص التّكوين التّحضيري والمتخصص</h1>`;
   html += `<p><b>المستخدم:</b> ${esc(currentUser?.firstName)} ${esc(currentUser?.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")}</p>`;
   units.forEach(u=>{
     html += `<h2>${esc(u.title)}</h2><p><b>الحجم الساعي:</b> ${esc(u.hours||"—")} | <b>الفئة:</b> ${esc(u.target||"—")}</p>`;
@@ -962,7 +962,7 @@ function buildSummaryHTML(){
 function exportWord(){
   const blob = new Blob([buildSummaryHTML()], {type:"application/msword"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = "ملخص_التكوين_ التحضيري والمتخصص.doc"; a.click(); toast("📄 تم إنشاء ملخص Word");
+  a.download = "ملخص_التّكوين_ التّحضيري والمتخصص.doc"; a.click(); toast("📄 تم إنشاء ملخص Word");
 }
 function exportPDF(){
   const w = window.open("", "_blank");
