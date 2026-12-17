@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة التكوين المتخصص — وزارة التربية الوطنية</title>
+<style>
+  :root{
+    --green:#0b5d3b; --green-d:#073d27; --green-l:#e8f3ee;
+    --gold:#c9a227; --red:#9b1c1c;
+    --bg:#f4f7f5; --card:#fff; --ink:#1c2b24; --muted:#5f7268;
+    --border:#d7e2dc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;
+    background:radial-gradient(circle at 90% 10%,#dcebe3 0,transparent 45%),
+      radial-gradient(circle at 10% 90%,#e9f0e4 0,transparent 45%),var(--bg);
+    color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{background:linear-gradient(135deg,var(--green-d),var(--green) 60%,#0e7a4e);
+    color:#fff;padding:16px 22px;box-shadow:0 4px 18px rgba(7,61,39,.25);
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .seal{width:56px;height:56px;display:grid;place-items:center;background:#fff;border-radius:50%;
+    border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(255,255,255,.18);flex-shrink:0}
+  .seal svg{width:50px;height:50px}
+  header h1{margin:0;font-size:19px}
+  header p{margin:2px 0 0;font-size:12px;opacity:.85}
+  .user-chip{margin-inline-start:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+    padding:6px 12px;border-radius:20px;font-size:13px;flex-wrap:wrap}
+  .user-chip button{background:#fff;color:var(--green-d);border:0;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-weight:600}
+  .user-chip button.gold{background:var(--gold);color:#3a2f00}
+  .auth-wrap{max-width:460px;margin:36px auto;background:var(--card);border:1px solid var(--border);
+    border-radius:18px;padding:28px;box-shadow:0 12px 40px rgba(11,93,59,.12)}
+  .auth-wrap h2{margin:0 0 6px;color:var(--green-d);text-align:center}
+  .auth-wrap p.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+  .tabs{display:flex;background:var(--green-l);border-radius:10px;padding:4px;margin-bottom:18px}
+  .tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--green-d);font-size:13.5px}
+  .tabs button.active{background:var(--green);color:#fff}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--green-d);margin-bottom:4px}
+  .field input,.field textarea,.field select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;
+    font-family:inherit;font-size:13.5px;background:#fbfdfc}
+  .btn{font-family:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:#fff;
+    color:var(--ink);padding:8px 14px;font-size:13.5px;transition:.18s;font-weight:600}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,93,59,.14)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-gold{background:var(--gold);color:#3a2f00;border-color:var(--gold)}
+  .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn-ghost{background:var(--green-l);color:var(--green-d);border-color:#c5ded2}
+  .btn-block{width:100%;padding:11px;font-size:14.5px}
+  .btn-link{background:transparent;border:0;color:var(--green);font-weight:600;cursor:pointer;padding:4px;font-size:12.5px}
+  .btn-link:hover{text-decoration:underline;transform:none;box-shadow:none}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 22px;background:#fff;border-bottom:1px solid var(--border);
+    position:sticky;top:88px;z-index:45}
+  main{padding:22px;max-width:1280px;margin:auto;flex:1;width:100%}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .sidebar{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;height:fit-content}
+  .sidebar h3{margin:0 0 10px;font-size:15px;color:var(--green-d);display:flex;justify-content:space-between;align-items:center}
+  .unit-item{padding:11px 12px;border-radius:11px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);
+    background:#fbfdfc;transition:.15s}
+  .unit-item:hover{background:var(--green-l);border-color:#bcd9cc}
+  .unit-item.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .unit-item.active small{color:#d8f0e5}
+  .unit-item b{display:block;font-size:13.5px}
+  .unit-item small{font-size:11.5px;color:var(--muted)}
+  .content{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .unit-head{border-bottom:2px dashed var(--border);padding-bottom:14px;margin-bottom:16px}
+  .unit-head h2{margin:0 0 6px;color:var(--green-d);font-size:21px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .badge{background:var(--green-l);color:var(--green-d);border:1px solid #c5ded2;padding:3px 10px;
+    border-radius:20px;font-size:12px;font-weight:600}
+  .badge.gold{background:#fdf6e0;border-color:#eadfae;color:#7a6314}
+  .intro-box{background:linear-gradient(135deg,#f7fbf9,#eef7f2);border:1px solid #cfe4da;border-radius:12px;
+    padding:14px 16px;font-size:14px;line-height:1.9;white-space:pre-wrap;margin-bottom:16px}
+  .guide-box{background:#fdf9ee;border:1px solid #ecdfb4;border-radius:12px;padding:14px 16px;
+    font-size:13.5px;line-height:1.9;margin-bottom:16px}
+  .guide-box h4{margin:0 0 6px;color:#7a6314;font-size:14px}
+  .axis{border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fbfdfc}
+  .axis-head{display:flex;align-items:center;gap:10px;padding:12px 14px;
+    background:linear-gradient(90deg,#e8f3ee,#f6fbf8);border-bottom:1px solid var(--border)}
+  .axis-num{min-width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:13px}
+  .axis-head b{flex:1;font-size:15px;color:var(--green-d)}
+  .axis-body{padding:14px 16px;font-size:13.5px;line-height:1.85}
+  .axis-body .lbl{font-weight:700;color:var(--green);font-size:12.5px;display:block;margin-top:8px}
+  .axis-body .lbl:first-child{margin-top:0}
+  .comp-list{margin:4px 0;padding-inline-start:20px}
+  .comp-list li{margin-bottom:3px}
+  .attachments{margin-top:10px;border-top:1px dashed var(--border);padding-top:10px}
+  .att-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:#fff;
+    border:1px solid var(--border);margin-bottom:6px;font-size:12.5px}
+  .att-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att-item .kind{font-size:10.5px;background:var(--green-l);color:var(--green-d);padding:2px 7px;border-radius:12px;font-weight:700}
+  .modal-back{position:fixed;inset:0;background:rgba(6,30,20,.72);backdrop-filter:blur(4px);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-back.open{display:flex}
+  .modal{background:#fff;border-radius:18px;width:min(980px,100%);max-height:92vh;overflow:auto;padding:20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.4)}
+  .modal h3{margin:0 0 14px;color:var(--green-d)}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .panorama{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .pano-item{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+  .pano-item img,.pano-item video{width:100%;height:150px;object-fit:cover;background:#eee}
+  .pano-item .pano-name{padding:8px;font-size:12px;font-weight:600;color:var(--green-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pano-item .pano-kind{padding:0 8px 8px;font-size:10.5px;color:var(--muted)}
+  .slide-stage{background:linear-gradient(150deg,var(--green-d),var(--green));color:#fff;border-radius:16px;
+    padding:38px 42px;min-height:340px;display:flex;flex-direction:column;justify-content:center;line-height:2}
+  .slide-stage h2{margin:0 0 10px;font-size:26px;color:#fff}
+  .slide-stage h3{margin:0 0 12px;font-size:20px;color:#ffe9a8}
+  .slide-stage p,.slide-stage li{font-size:15.5px;white-space:pre-wrap}
+  .slide-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+  .slide-dots{display:flex;gap:5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#cfe4da}
+  .dot.active{background:var(--gold)}
+  .empty{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--green-d);color:#fff;padding:11px 18px;
+    border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .hidden{display:none!important}
+  footer{background:linear-gradient(135deg,var(--green-d),var(--green));color:#e8f3ee;padding:26px 22px;margin-top:30px}
+  .footer-grid{max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .footer-grid h4{margin:0 0 8px;color:#ffe9a8;font-size:14px}
+  .footer-grid p,.footer-grid li{font-size:12.5px;line-height:1.9;margin:2px 0}
+  .footer-grid ul{padding-inline-start:18px;margin:4px 0}
+  .footer-bottom{max-width:1280px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);
+    text-align:center;font-size:12px;opacity:.85}
+  .issue-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdfc}
+  .issue-card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .issue-card .subject{font-weight:700;color:var(--green-d)}
+  .issue-card .meta{font-size:11.5px;color:var(--muted)}
+  .issue-card .msg{margin:8px 0;font-size:13px;line-height:1.8;white-space:pre-wrap}
+  .issue-card .reply{background:var(--green-l);border-right:3px solid var(--green);padding:8px 12px;border-radius:8px;font-size:12.5px;margin-top:8px}
+  .status-pending{background:#fdf6e0;color:#7a6314;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
+  .status-answered{background:var(--green-l);color:var(--green-d);padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
+  .otp-box{display:flex;gap:8px;justify-content:center;direction:ltr;margin:14px 0}
+  .otp-box input{width:46px;height:54px;text-align:center;font-size:24px;font-weight:800;
+    border:2px solid var(--border);border-radius:10px;background:#fbfdfc;color:var(--green-d)}
+  .otp-box input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(11,93,59,.12)}
+  .dev-code{background:#fdf6e0;border:1px dashed #c9a227;border-radius:10px;padding:10px 14px;
+    text-align:center;font-size:13px;color:#7a6314;margin:10px 0}
+  .dev-code b{font-size:22px;letter-spacing:4px;color:#073d27}
+  .tab-mini{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tab-mini button{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:#fbfdfc;
+    font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer}
+  .tab-mini button.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .verified-badge{background:#e8f3ee;color:#0b5d3b;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+  .unverified-badge{background:#fdf6e0;color:#7a6314;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="seal" title="وزارة التربية الوطنية — الجمهورية الجزائرية الديمقراطية الشعبية">
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="30" fill="none" stroke="#0b5d3b" stroke-width="2"/>
+      <circle cx="32" cy="32" r="24" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <path d="M20 38c0-7 5-12 12-12s12 5 12 12" fill="none" stroke="#0b5d3b" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="32" cy="20" r="4" fill="#c9a227"/>
+      <path d="M26 44h12" stroke="#9b1c1c" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="32" y="52" text-anchor="middle" font-size="7" fill="#0b5d3b" font-weight="700">التربية</text>
+    </svg>
+  </div>
+  <div>
+    <h1>منصة التكوين المتخصص</h1>
+    <p>الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</p>
+    <p>المعهد الوطني لتكوين مستخدمي التربية وتحسين مستواهم — الحراش | 2025</p>
+  </div>
+  <div class="user-chip hidden" id="userChip">
+    <span id="userName"></span>
+    <button class="gold" onclick="openProfileModal()">⚙️ حسابي</button>
+    <button onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<!-- ============ شاشة المصادقة ============ -->
+<div id="authScreen" class="auth-wrap">
+  <h2>مرحباً بكم</h2>
+  <p class="sub">سجّل للوصول إلى محتوى التكوين المتخصص</p>
+  <div class="tabs">
+    <button id="tabLogin" class="active" onclick="switchTab('login')">دخول</button>
+    <button id="tabReg" onclick="switchTab('reg')">تسجيل جديد</button>
+  </div>
+
+  <!-- دخول -->
+  <div id="loginForm">
+    <div class="field"><label>البريد الإلكتروني</label><input id="lEmail" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور</label><input id="lPass" type="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()">دخول</button>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn-link" onclick="openForgot()">نسيت كلمة المرور؟</button>
+    </div>
+  </div>
+
+  <!-- تسجيل -->
+  <div id="regForm" class="hidden">
+    <div class="field"><label>الاسم</label><input id="rFirst" placeholder="الاسم"></div>
+    <div class="field"><label>اللقب</label><input id="rLast" placeholder="اللقب"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="rEmail" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور (6 أحرف على الأقل)</label><input id="rPass" type="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary btn-block" onclick="doRegister()">إنشاء الحساب</button>
+    <p class="hint">سيصلك رمز تفعيل إلى بريدك الإلكتروني.</p>
+  </div>
+
+  <!-- تأكيد OTP -->
+  <div id="otpForm" class="hidden">
+    <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">تأكيد البريد الإلكتروني</h3>
+    <p class="sub" id="otpSubtitle">أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك</p>
+    <div class="otp-box" id="otpBox">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,0)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,1)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,2)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,3)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,4)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,5)">
+    </div>
+    <div id="devCodeBox"></div>
+    <button class="btn btn-primary btn-block" onclick="verifyOTP()">تفعيل الحساب</button>
+    <div style="text-align:center;margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-link" onclick="resendOTP()">إعادة إرسال الرمز</button>
+      <button class="btn-link" onclick="backToLogin()">العودة للدخول</button>
+    </div>
+  </div>
+
+  <!-- نسيت كلمة المرور -->
+  <div id="forgotForm" class="hidden">
+    <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">استعادة كلمة المرور</h3>
+    <p class="sub">أدخل بريدك لاستلام رمز إعادة التعيين</p>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" placeholder="name@example.com"></div>
+    <button class="btn btn-primary btn-block" onclick="sendForgot()">إرسال الرمز</button>
+    <div style="text-align:center;margin-top:10px"><button class="btn-link" onclick="backToLogin()">العودة للدخول</button></div>
+  </div>
+
+  <!-- إعادة تعيين كلمة المرور -->
+  <div id="resetForm" class="hidden">
+    <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">تعيين كلمة مرور جديدة</h3>
+    <p class="sub">أدخل الرمز وكلمة المرور الجديدة</p>
+    <div class="field"><label>رمز التحقق (6 أرقام)</label><input id="rstCode" maxlength="6" inputmode="numeric" placeholder="123456"></div>
+    <div class="field"><label>كلمة المرور الجديدة</label><input id="rstPass" type="password" placeholder="••••••••"></div>
+    <div id="devCodeReset"></div>
+    <button class="btn btn-primary btn-block" onclick="doReset()">تعيين كلمة المرور</button>
+    <div style="text-align:center;margin-top:10px"><button class="btn-link" onclick="backToLogin()">العودة للدخول</button></div>
+  </div>
+</div>
+
+<!-- ============ واجهة المنصة ============ -->
+<div id="appScreen" class="hidden">
+  <div class="toolbar">
+    <button class="btn btn-primary admin-only" onclick="openUnitModal()">＋ إضافة وحدة</button>
+    <button class="btn btn-ghost admin-only" onclick="openAxisModal()">＋ إضافة محور</button>
+    <button class="btn btn-gold" onclick="panoramaAll()">🖼 عرض بانورامي</button>
+    <button class="btn btn-primary" onclick="startPresentation()">🎬 تقديم العرض</button>
+    <button class="btn btn-ghost admin-only" onclick="exportWord()">📄 ملخص Word</button>
+    <button class="btn btn-ghost user-only" onclick="exportPDF()">📄 تصدير PDF</button>
+    <button class="btn btn-ghost admin-only" onclick="exportJSON()">💾 حفظ نسخة JSON</button>
+    <button class="btn btn-ghost admin-only" onclick="showUsers()">👥 المستخدمون</button>
+    <button class="btn btn-gold" onclick="openIssueModal()">📝 طرح انشغال</button>
+    <button class="btn btn-ghost admin-only" onclick="showIssues()">📥 الانشغالات</button>
+  </div>
+  <main>
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>الوحدات <span id="unitCount" class="badge">0</span></h3>
+        <div id="unitList"></div>
+      </aside>
+      <section class="content" id="content"></section>
+    </div>
+  </main>
+</div>
+
+<footer id="siteFooter" class="hidden">
+  <div class="footer-grid">
+    <div>
+      <h4>🏛 حول المنصة</h4>
+      <p>منصة رقمية للتكوين المتخصص موجهة لأساتذة التعليم الابتدائي والمتوسط والثانوي — قسم أول، وفق المرسوم التنفيذي رقم 25-54 المؤرخ في 21 جانفي 2025.</p>
+    </div>
+    <div>
+      <h4>📚 الوحدات المتاحة</h4>
+      <ul>
+        <li>المناهج التعليمية — 30 سا</li>
+        <li>التشريع المدرسي — 20 سا</li>
+        <li>علوم التربية وعلم النفس — 20 سا</li>
+        <li>تقنيات تسيير القسم — 10 سا</li>
+      </ul>
+    </div>
+    <div>
+      <h4>👤 إدارة المنصة</h4>
+      <p><b>المدير:</b> <span id="footerAdmin">—</span></p>
+      <p><b>البريد:</b> <span id="footerEmail">—</span></p>
+      <p><b>الجهة المشرفة:</b> المعهد الوطني لتكوين مستخدمي التربية وتحسين مستواهم — الحراش</p>
+    </div>
+    <div>
+      <h4>📌 معلومات</h4>
+      <p>الإصدار: 1.0 — 2025</p>
+      <p>جميع الحقوق محفوظة © وزارة التربية الوطنية</p>
+    </div>
+  </div>
+  <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</div>
+</footer>
+
+<!-- Modal: unit -->
+<div class="modal-back" id="unitModal"><div class="modal">
+  <h3 id="unitModalTitle">إضافة وحدة</h3><input type="hidden" id="unitEditId">
+  <div class="field"><label>العنوان</label><input id="unitTitle"></div>
+  <div class="field"><label>الحجم الساعي</label><input id="unitHours"></div>
+  <div class="field"><label>الفئة المستهدفة</label><input id="unitTarget"></div>
+  <div class="field"><label>المقدمة</label><textarea id="unitIntro"></textarea></div>
+  <div class="field"><label>توجيه المؤطر</label><textarea id="unitGuide"></textarea></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('unitModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="saveUnit()">حفظ</button></div>
+</div></div>
+
+<!-- Modal: axis -->
+<div class="modal-back" id="axisModal"><div class="modal">
+  <h3 id="axisModalTitle">إضافة محور</h3><input type="hidden" id="axisEditId">
+  <div class="field"><label>الرقم</label><input id="axisNum"></div>
+  <div class="field"><label>الموضوع</label><input id="axisTitle"></div>
+  <div class="field"><label>العناصر (سطر لكل عنصر)</label><textarea id="axisElements"></textarea></div>
+  <div class="field"><label>الكفاءات (سطر لكل كفاءة)</label><textarea id="axisComp"></textarea></div>
+  <div class="field"><label>المدة</label><input id="axisDur"></div>
+  <div class="field"><label>التقويم (سطر لكل بند)</label><textarea id="axisEval"></textarea></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('axisModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="saveAxis()">حفظ</button></div>
+</div></div>
+
+<!-- Modal: attachment -->
+<div class="modal-back" id="attModal"><div class="modal">
+  <h3>إرفاق ملف</h3><input type="hidden" id="attAxisId">
+  <div class="field"><label>اختر الملف (صور، فيديو، PDF، Word)</label>
+  <input type="file" id="attFile" accept="image/*,video/*,.pdf,.doc,.docx"></div>
+  <p class="hint">حوّل PowerPoint/Excel إلى PDF أولاً.</p>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('attModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="saveAttachment()">إرفاق</button></div>
+</div></div>
+
+<!-- Modal: panorama -->
+<div class="modal-back" id="panoModal"><div class="modal">
+  <h3 id="panoTitle">العرض البانورامي</h3><div id="panoBody"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('panoModal')">إغلاق</button></div>
+</div></div>
+
+<!-- Modal: presentation -->
+<div class="modal-back" id="presModal"><div class="modal">
+  <h3>تقديم العرض</h3><div id="presBody"></div>
+  <div class="slide-nav">
+    <button class="btn" onclick="prevSlide()">▶ السابق</button>
+    <div class="slide-dots" id="slideDots"></div>
+    <button class="btn btn-primary" onclick="nextSlide()">التالي ◀</button>
+  </div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('presModal')">إغلاق</button></div>
+</div></div>
+
+<!-- Modal: users -->
+<div class="modal-back" id="usersModal"><div class="modal">
+  <h3>المستخدمون</h3><div id="usersBody"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('usersModal')">إغلاق</button></div>
+</div></div>
+
+<!-- Modal: account settings (tabs) -->
+<div class="modal-back" id="accountModal"><div class="modal" style="width:min(560px,100%)">
+  <h3>⚙️ إعدادات الحساب</h3>
+  <div class="tab-mini">
+    <button id="tabAccProfile" class="active" onclick="accTab('profile')">الاسم واللقب</button>
+    <button id="tabAccEmail" onclick="accTab('email')">تغيير البريد</button>
+    <button id="tabAccPass" onclick="accTab('pass')">تغيير كلمة المرور</button>
+  </div>
+
+  <div id="accProfile">
+    <div class="field"><label>الاسم</label><input id="pFirst"></div>
+    <div class="field"><label>اللقب</label><input id="pLast"></div>
+    <div class="field"><label>البريد الحالي</label><input id="pEmail" disabled style="background:#eee"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="saveProfile()">حفظ</button></div>
+  </div>
+
+  <div id="accEmail" class="hidden">
+    <p class="hint" style="margin-bottom:10px">سيُرسل رمز تأكيد إلى البريد الجديد. أدخل كلمة المرور الحالية للتأكيد.</p>
+    <div class="field"><label>البريد الجديد</label><input id="newEmail" type="email" placeholder="new@example.com"></div>
+    <div class="field"><label>كلمة المرور الحالية</label><input id="emailPass" type="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary btn-block" onclick="requestEmailChange()">إرسال رمز التأكيد</button>
+    <div id="emailChangeBox" class="hidden" style="margin-top:14px">
+      <div class="field"><label>رمز التأكيد (6 أرقام)</label><input id="emailCode" maxlength="6" inputmode="numeric" placeholder="123456"></div>
+      <div id="devCodeEmail"></div>
+      <button class="btn btn-primary btn-block" onclick="confirmEmailChange()">تأكيد التغيير</button>
+    </div>
+  </div>
+
+  <div id="accPass" class="hidden">
+    <div class="field"><label>كلمة المرور الحالية</label><input id="curPass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label>كلمة المرور الجديدة</label><input id="newPass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="newPass2" type="password" placeholder="••••••••"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="changePassword()">تغيير كلمة المرور</button></div>
+  </div>
+
+  <div class="modal-actions"><button class="btn" onclick="closeModal('accountModal')">إغلاق</button></div>
+</div></div>
+
+<!-- Modal: edit user (admin) -->
+<div class="modal-back" id="editUserModal"><div class="modal" style="width:min(500px,100%)">
+  <h3>تعديل مستخدم</h3><input type="hidden" id="euId">
+  <div class="field"><label>الاسم</label><input id="euFirst"></div>
+  <div class="field"><label>اللقب</label><input id="euLast"></div>
+  <div class="field"><label>الصفة</label><select id="euRole"><option value="user">متكون</option><option value="admin">مدير</option></select></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('editUserModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="saveEditUser()">حفظ</button></div>
+</div></div>
+
+<!-- Modal: issue -->
+<div class="modal-back" id="issueModal"><div class="modal" style="width:min(600px,100%)">
+  <h3>📝 طرح انشغال</h3>
+  <div class="field"><label>موضوع الانشغال</label><input id="issueSubject" placeholder="مثال: استفسار حول محور الدافعية"></div>
+  <div class="field"><label>تفاصيل الانشغال</label><textarea id="issueMessage" placeholder="اشرح انشغالك بالتفصيل..."></textarea></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('issueModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="submitIssue()">إرسال</button></div>
+</div></div>
+
+<!-- Modal: issues list -->
+<div class="modal-back" id="issuesModal"><div class="modal">
+  <h3 id="issuesTitle">الانشغالات</h3><div id="issuesBody"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('issuesModal')">إغلاق</button></div>
+</div></div>
+
+<!-- Modal: reply issue -->
+<div class="modal-back" id="replyModal"><div class="modal" style="width:min(600px,100%)">
+  <h3>الرد على الانشغال</h3><input type="hidden" id="replyId">
+  <div id="replyOriginal" style="background:#f7faf8;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px"></div>
+  <div class="field"><label>الرد</label><textarea id="replyText" placeholder="اكتب الرد..."></textarea></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('replyModal')">إلغاء</button>
+  <button class="btn btn-primary" onclick="sendReply()">إرسال الرد</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+let token = localStorage.getItem("fp_token") || "";
+let currentUser = null;
+let units = [];
+let activeUnitId = null;
+let slideIndex = 0, slideDeck = [];
+let allUsersCache = [];
+let issuesCache = [];
+let pendingEmail = "";
+let devCode = "";
+
+function esc(s){ return (s||"").replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function uid(){ return "id_"+Math.random().toString(36).slice(2,9); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll(".modal-back").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("open"); }));
+
+/* ============ التبويبات ============ */
+function switchTab(t){
+  document.getElementById("tabLogin").classList.toggle("active", t==="login");
+  document.getElementById("tabReg").classList.toggle("active", t==="reg");
+  document.getElementById("loginForm").classList.toggle("hidden", t!=="login");
+  document.getElementById("regForm").classList.toggle("hidden", t!=="reg");
+  document.getElementById("otpForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+}
+function backToLogin(){
+  document.getElementById("otpForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("regForm").classList.add("hidden");
+  document.getElementById("tabLogin").classList.add("active");
+  document.getElementById("tabReg").classList.remove("active");
+}
+
+/* ============ API ============ */
+async function api(path, method="GET", body=null){
+  const opts = { method, headers: { "Content-Type":"application/json" } };
+  if(token) opts.headers.Authorization = "Bearer " + token;
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || "خطأ");
+  return data;
+}
+
+/* ============ OTP ============ */
+function otpMove(el, idx){
+  el.value = el.value.replace(/[^0-9]/g,"");
+  const boxes = document.querySelectorAll("#otpBox input");
+  if(el.value && idx < boxes.length-1) boxes[idx+1].focus();
+  if(!el.value && idx > 0) boxes[idx-1].focus();
+}
+function getOTP(){
+  return Array.from(document.querySelectorAll("#otpBox input")).map(i=>i.value).join("");
+}
+function showOTP(email, purpose, code){
+  devCode = code || "";
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("regForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+  document.getElementById("otpForm").classList.remove("hidden");
+  document.getElementById("otpSubtitle").textContent = `أدخل الرمز المكوّن من 6 أرقام المرسل إلى ${email}`;
+  document.querySelectorAll("#otpBox input").forEach(i=>i.value="");
+  document.getElementById("devCodeBox").innerHTML = devCode
+    ? `<div class="dev-code">وضع التطوير — الرمز: <b>${devCode}</b></div>` : "";
+  document.querySelector("#otpBox input").focus();
+  window._otpEmail = email;
+  window._otpPurpose = purpose;
+}
+async function verifyOTP(){
+  const code = getOTP();
+  if(code.length !== 6){ toast("⚠️ أدخل الرمز كاملاً"); return; }
+  try{
+    const r = await api("/api/auth/verify-otp","POST",{
+      email: window._otpEmail, code, purpose: window._otpPurpose
+    });
+    token = r.token; currentUser = r.user;
+    localStorage.setItem("fp_token", token);
+    afterLogin();
+    toast("✅ تم تفعيل الحساب");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+async function resendOTP(){
+  try{
+    const r = await api("/api/auth/resend-otp","POST",{
+      email: window._otpEmail, purpose: window._otpPurpose
+    });
+    if(r.devCode) document.getElementById("devCodeBox").innerHTML = `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>`;
+    toast("📧 تم إعادة إرسال الرمز");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ التسجيل ============ */
+async function doRegister(){
+  try{
+    const r = await api("/api/auth/register","POST",{
+      firstName: document.getElementById("rFirst").value,
+      lastName: document.getElementById("rLast").value,
+      email: document.getElementById("rEmail").value,
+      password: document.getElementById("rPass").value
+    });
+    showOTP(document.getElementById("rEmail").value, "register", r.devCode);
+    toast("📧 تم إرسال رمز التفعيل");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ الدخول ============ */
+async function doLogin(){
+  try{
+    const r = await api("/api/auth/login","POST",{
+      email: document.getElementById("lEmail").value,
+      password: document.getElementById("lPass").value
+    });
+    token = r.token; currentUser = r.user;
+    localStorage.setItem("fp_token", token);
+    afterLogin();
+  }catch(e){
+    if(e.message.includes("غير مفعّل")){
+      showOTP(document.getElementById("lEmail").value, "register");
+      toast("⚠️ أكمل تفعيل حسابك");
+    } else toast("⚠️ " + e.message);
+  }
+}
+
+/* ============ نسيت كلمة المرور ============ */
+function openForgot(){
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.remove("hidden");
+}
+async function sendForgot(){
+  try{
+    const email = document.getElementById("fEmail").value.trim();
+    const r = await api("/api/auth/forgot-password","POST",{ email });
+    document.getElementById("forgotForm").classList.add("hidden");
+    document.getElementById("resetForm").classList.remove("hidden");
+    document.getElementById("devCodeReset").innerHTML = r.devCode
+      ? `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>` : "";
+    window._resetEmail = email;
+    toast("📧 تم إرسال رمز إعادة التعيين");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+async function doReset(){
+  try{
+    await api("/api/auth/reset-password","POST",{
+      email: window._resetEmail,
+      code: document.getElementById("rstCode").value.trim(),
+      newPassword: document.getElementById("rstPass").value
+    });
+    toast("✅ تمت إعادة تعيين كلمة المرور — سجّل الدخول");
+    document.getElementById("rstCode").value="";
+    document.getElementById("rstPass").value="";
+    backToLogin();
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ بعد الدخول ============ */
+function logout(){
+  token = ""; currentUser = null; localStorage.removeItem("fp_token");
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("userChip").classList.add("hidden");
+  document.getElementById("siteFooter").classList.add("hidden");
+  backToLogin();
+}
+async function afterLogin(){
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("userChip").classList.remove("hidden");
+  document.getElementById("siteFooter").classList.remove("hidden");
+  document.getElementById("userName").textContent = currentUser.firstName + " " + currentUser.lastName;
+  const isAdmin = currentUser.role==="admin";
+  document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden", !isAdmin));
+  document.querySelectorAll(".user-only").forEach(el=>el.classList.toggle("hidden", isAdmin));
+  document.getElementById("footerAdmin").textContent = isAdmin ? "المدير العام" : "المدير العام";
+  document.getElementById("footerEmail").textContent = "admin@education.dz";
+  await loadUnits();
+  if(!units.length && isAdmin){
+    for(const u of ORIGINAL_DATA){
+      const created = await api("/api/units","POST", u);
+      units.push(created);
+    }
+    renderUnits(); renderContent();
+  }
+}
+async function loadUnits(){
+  try{
+    units = await api("/api/units");
+    if(units.length && !activeUnitId) activeUnitId = units[0].id;
+    renderUnits(); renderContent();
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ عرض الوحدات ============ */
+function renderUnits(){
+  const list = document.getElementById("unitList");
+  document.getElementById("unitCount").textContent = units.length;
+  if(!units.length){ list.innerHTML = '<div class="empty">لا توجد وحدات</div>'; return; }
+  list.innerHTML = units.map(u=>`
+    <div class="unit-item ${u.id===activeUnitId?'active':''}" onclick="selectUnit('${u.id}')">
+      <b>${esc(u.title)}</b>
+      <small>${esc(u.hours||"")} — ${(u.axes||[]).length} محاور</small>
+    </div>`).join("");
+}
+function selectUnit(id){ activeUnitId=id; renderUnits(); renderContent(); }
+function nl2li(s){
+  if(!s) return '<span style="color:#8aa">—</span>';
+  const lines = s.split("\n").filter(x=>x.trim());
+  if(lines.length<=1) return esc(s);
+  return '<ul class="comp-list">'+lines.map(l=>`<li>${esc(l.replace(/^-\s*/,""))}</li>`).join("")+'</ul>';
+}
+function renderContent(){
+  const c = document.getElementById("content");
+  const u = units.find(x=>x.id===activeUnitId);
+  if(!u){ c.innerHTML = '<div class="empty">اختر وحدة</div>'; return; }
+  const isAdmin = currentUser && currentUser.role==="admin";
+  let html = `
+  <div class="unit-head">
+    <h2>${esc(u.title)}</h2>
+    <div class="badges">
+      <span class="badge">⏱ ${esc(u.hours||"—")}</span>
+      <span class="badge gold">🎯 ${esc(u.target||"—")}</span>
+      <span class="badge">📚 ${(u.axes||[]).length} محاور</span>
+    </div>
+    ${isAdmin?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="openUnitModal('${u.id}')">✏️ تعديل</button>
+      <button class="btn btn-red" onclick="deleteUnit('${u.id}')">🗑 حذف</button>
+      <button class="btn btn-gold" onclick="panoramaUnit('${u.id}')">🖼 بانورامي</button>
+    </div>`:''}
+  </div>`;
+  if(u.intro) html += `<div class="intro-box"><b style="color:var(--green-d)">📌 المقدمة</b>\n${esc(u.intro)}</div>`;
+  if(u.guide) html += `<div class="guide-box"><h4>🧭 توجيه مبي للمؤطر</h4>${esc(u.guide)}</div>`;
+  html += `<h3 style="color:var(--green-d);margin:6px 0 12px">🧩 المحاور</h3>`;
+  (u.axes||[]).forEach((a,i)=>{
+    html += `
+    <div class="axis">
+      <div class="axis-head">
+        <div class="axis-num">${esc(a.num||i+1)}</div>
+        <b>${esc(a.title)}</b>
+        ${isAdmin?`<button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px" onclick="openAxisModal('${u.id}','${a.id}')">✏️</button>
+        <button class="btn btn-red" style="padding:4px 9px;font-size:11.5px" onclick="deleteAxis('${u.id}','${a.id}')">🗑</button>`:''}
+      </div>
+      <div class="axis-body">
+        <span class="lbl">العناصر الأساسية</span><div>${nl2li(a.elements)}</div>
+        <span class="lbl">الكفاءات المستهدفة</span><div>${nl2li(a.comp)}</div>
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+          <div><span class="lbl">المدة</span><span class="badge">${esc(a.dur||"—")}</span></div>
+          <div style="flex:1"><span class="lbl">التقويم</span><div>${nl2li(a.eval)}</div></div>
+        </div>
+        <div class="attachments">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="lbl" style="margin:0">📎 المرفقات (${(a.atts||[]).length})</span>
+            <div>
+              ${isAdmin?`<button class="btn btn-ghost" style="padding:4px 10px;font-size:11.5px" onclick="openAttModal('${u.id}','${a.id}')">＋ إرفاق</button>`:''}
+              ${(a.atts||[]).length?`<button class="btn btn-gold" style="padding:4px 10px;font-size:11.5px" onclick="panoramaAxis('${u.id}','${a.id}')">🖼 بانورامي</button>`:''}
+            </div>
+          </div>
+          ${(a.atts||[]).map((att,ai)=>`
+            <div class="att-item">
+              <span class="kind">${att.kind}</span>
+              <span class="name">${esc(att.name)}</span>
+              <div>
+                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="previewAtt('${u.id}','${a.id}',${ai})">👁</button>
+                ${isAdmin?`<button class="btn btn-red" style="padding:4px 8px;font-size:11.5px" onclick="removeAtt('${u.id}','${a.id}',${ai})">✕</button>`:''}
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  });
+  c.innerHTML = html;
+}
+
+/* ============ CRUD الوحدات ============ */
+function openUnitModal(id){
+  const m = document.getElementById("unitModal");
+  document.getElementById("unitEditId").value = id||"";
+  if(id){
+    const u = units.find(x=>x.id===id);
+    document.getElementById("unitModalTitle").textContent = "تعديل الوحدة";
+    document.getElementById("unitTitle").value = u.title||"";
+    document.getElementById("unitHours").value = u.hours||"";
+    document.getElementById("unitTarget").value = u.target||"";
+    document.getElementById("unitIntro").value = u.intro||"";
+    document.getElementById("unitGuide").value = u.guide||"";
+  }else{
+    document.getElementById("unitModalTitle").textContent = "إضافة وحدة";
+    ["unitTitle","unitHours","unitTarget","unitIntro","unitGuide"].forEach(k=>document.getElementById(k).value="");
+  }
+  m.classList.add("open");
+}
+async function saveUnit(){
+  const id = document.getElementById("unitEditId").value;
+  const data = {
+    title: document.getElementById("unitTitle").value.trim(),
+    hours: document.getElementById("unitHours").value.trim(),
+    target: document.getElementById("unitTarget").value.trim(),
+    intro: document.getElementById("unitIntro").value.trim(),
+    guide: document.getElementById("unitGuide").value.trim()
+  };
+  if(!data.title){ toast("⚠️ العنوان مطلوب"); return; }
+  try{
+    if(id){
+      const updated = await api("/api/units/"+id,"PUT", data);
+      const idx = units.findIndex(x=>x.id===id); units[idx] = updated;
+    }else{
+      const created = await api("/api/units","POST", {...data, axes:[]});
+      units.push(created); activeUnitId = created.id;
+    }
+    closeModal("unitModal"); renderUnits(); renderContent(); toast("✅ تم الحفظ");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteUnit(id){
+  if(!confirm("حذف الوحدة وكل محاورها؟")) return;
+  try{
+    await api("/api/units/"+id,"DELETE");
+    units = units.filter(x=>x.id!==id);
+    if(activeUnitId===id) activeUnitId = units[0]?.id || null;
+    renderUnits(); renderContent(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function openAxisModal(unitId, axisId){
+  if(!unitId) unitId = activeUnitId;
+  const u = units.find(x=>x.id===unitId);
+  if(!u){ toast("⚠️ اختر وحدة"); return; }
+  const m = document.getElementById("axisModal");
+  document.getElementById("axisEditId").value = axisId||"";
+  document.getElementById("axisModalTitle").textContent = axisId?"تعديل المحور":"إضافة محور";
+  if(axisId){
+    const a = u.axes.find(x=>x.id===axisId);
+    document.getElementById("axisNum").value = a.num||"";
+    document.getElementById("axisTitle").value = a.title||"";
+    document.getElementById("axisElements").value = a.elements||"";
+    document.getElementById("axisComp").value = a.comp||"";
+    document.getElementById("axisDur").value = a.dur||"";
+    document.getElementById("axisEval").value = a.eval||"";
+  }else{
+    document.getElementById("axisNum").value = String((u.axes.length+1)).padStart(2,"0");
+    ["axisTitle","axisElements","axisComp","axisDur","axisEval"].forEach(k=>document.getElementById(k).value="");
+  }
+  m.dataset.unitId = unitId;
+  m.classList.add("open");
+}
+async function saveAxis(){
+  const unitId = document.getElementById("axisModal").dataset.unitId;
+  const u = units.find(x=>x.id===unitId);
+  const id = document.getElementById("axisEditId").value;
+  const data = {
+    num: document.getElementById("axisNum").value.trim(),
+    title: document.getElementById("axisTitle").value.trim(),
+    elements: document.getElementById("axisElements").value.trim(),
+    comp: document.getElementById("axisComp").value.trim(),
+    dur: document.getElementById("axisDur").value.trim(),
+    eval: document.getElementById("axisEval").value.trim()
+  };
+  if(!data.title){ toast("⚠️ الموضوع مطلوب"); return; }
+  try{
+    if(id){
+      const idx = u.axes.findIndex(x=>x.id===id);
+      u.axes[idx] = {...u.axes[idx], ...data};
+    }else{
+      u.axes.push({ id:uid(), atts:[], ...data });
+    }
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    closeModal("axisModal"); renderContent(); renderUnits(); toast("✅ تم حفظ المحور");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteAxis(unitId, axisId){
+  if(!confirm("حذف المحور ومرفقاته؟")) return;
+  const u = units.find(x=>x.id===unitId);
+  u.axes = u.axes.filter(x=>x.id!==axisId);
+  try{
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    renderContent(); renderUnits(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ المرفقات ============ */
+function openAttModal(unitId, axisId){
+  const m = document.getElementById("attModal");
+  document.getElementById("attAxisId").value = unitId+"|"+axisId;
+  document.getElementById("attFile").value = "";
+  m.classList.add("open");
+}
+function saveAttachment(){
+  const [unitId, axisId] = document.getElementById("attAxisId").value.split("|");
+  const file = document.getElementById("attFile").files[0];
+  if(!file){ toast("⚠️ اختر ملفاً"); return; }
+  const ext = file.name.split(".").pop().toLowerCase();
+  if(["ppt","pptx","xls","xlsx"].includes(ext)){ toast("⚠️ حوّل إلى PDF أولاً"); return; }
+  const reader = new FileReader();
+  reader.onload = async e=>{
+    const att = { id:uid(), name:file.name, kind:ext.toUpperCase(), mime:file.type, data:e.target.result };
+    const u = units.find(x=>x.id===unitId);
+    u.axes.find(x=>x.id===axisId).atts.push(att);
+    try{
+      await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+      closeModal("attModal"); renderContent(); toast("📎 تم الإرفاق");
+    }catch(err){ toast("⚠️ "+err.message); }
+  };
+  reader.readAsDataURL(file);
+}
+async function removeAtt(unitId, axisId, idx){
+  if(!confirm("حذف المرفق؟")) return;
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  a.atts.splice(idx,1);
+  try{
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    renderContent(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ البانوراما ============ */
+function panoramaAll(){
+  const items = [];
+  units.forEach(u=>u.axes.forEach(a=>a.atts.forEach(att=>items.push({att, ctx:`${u.title} — ${a.title}`}))));
+  showPanorama(items, "العرض البانورامي الشامل");
+}
+function panoramaUnit(unitId){
+  const u = units.find(x=>x.id===unitId);
+  const items = [];
+  u.axes.forEach(a=>a.atts.forEach(att=>items.push({att, ctx:a.title})));
+  showPanorama(items, `العرض البانورامي — ${u.title}`);
+}
+function panoramaAxis(unitId, axisId){
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  showPanorama(a.atts.map(att=>({att, ctx:a.title})), `العرض البانورامي — ${a.title}`);
+}
+function previewAtt(unitId, axisId, idx){
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  showPanorama([{att:a.atts[idx], ctx:a.title}], a.atts[idx].name);
+}
+function showPanorama(items, title){
+  document.getElementById("panoTitle").textContent = title;
+  const body = document.getElementById("panoBody");
+  if(!items.length){ body.innerHTML = '<div class="empty">لا توجد مرفقات</div>'; }
+  else{
+    body.innerHTML = '<div class="panorama">'+items.map(it=>{
+      const a = it.att; let media = "";
+      if(a.mime && a.mime.startsWith("image/")) media = `<img src="${a.data}">`;
+      else if(a.mime && a.mime.startsWith("video/")) media = `<video controls src="${a.data}"></video>`;
+      else if(a.kind==="PDF") media = `<iframe src="${a.data}" style="width:100%;height:150px;border:0"></iframe>`;
+      else if(["DOC","DOCX"].includes(a.kind)) media = `<div style="padding:8px;font-size:11.5px;height:150px;overflow:auto;background:#f7faf8">${esc(a.text||"(نص Word)")}</div>`;
+      else media = `<div style="height:150px;display:grid;place-items:center;color:#888">${a.kind}</div>`;
+      return `<div class="pano-item">${media}
+        <div class="pano-name">${esc(a.name)}</div>
+        <div class="pano-kind">${esc(it.ctx)}</div>
+        <div style="padding:0 8px 8px"><a href="${a.data}" download="${a.name}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
+      </div>`;
+    }).join("")+'</div>';
+  }
+  document.getElementById("panoModal").classList.add("open");
+}
+
+/* ============ تقديم العرض ============ */
+function startPresentation(){
+  const u = units.find(x=>x.id===activeUnitId);
+  if(!u){ toast("⚠️ اختر وحدة"); return; }
+  slideDeck = [];
+  slideDeck.push({h2:u.title, p:`الحجم الساعي: ${u.hours||"—"}\nالفئة: ${u.target||"—"}`});
+  if(u.intro) slideDeck.push({h3:"المقدمة", p:u.intro});
+  slideDeck.push({h3:"الخطة", p:(u.axes||[]).map(a=>`${a.num||""} — ${a.title}`).join("\n")});
+  if(u.guide) slideDeck.push({h3:"توجيه مبي للمؤطر", p:u.guide});
+  (u.axes||[]).forEach(a=>slideDeck.push({
+    h3:`المحور ${a.num||""} — ${a.title}`,
+    p:`العناصر:\n${a.elements||"—"}\n\nالكفاءات:\n${a.comp||"—"}\n\nالمدة: ${a.dur||"—"}\n\nالتقويم:\n${a.eval||"—"}`
+  }));
+  slideIndex = 0; renderSlide();
+  document.getElementById("presModal").classList.add("open");
+}
+function renderSlide(){
+  const s = slideDeck[slideIndex];
+  document.getElementById("presBody").innerHTML = `<div class="slide-stage">
+    ${s.h2?`<h2>${esc(s.h2)}</h2><p>${esc(s.p)}</p>`:`<h3>${esc(s.h3)}</h3><p>${esc(s.p)}</p>`}
+  </div><div style="text-align:center;margin-top:8px;font-size:12px;color:var(--muted)">الشريحة ${slideIndex+1} / ${slideDeck.length}</div>`;
+  document.getElementById("slideDots").innerHTML = slideDeck.map((_,i)=>
+    `<span class="dot ${i===slideIndex?'active':''}" onclick="goSlide(${i})"></span>`).join("");
+}
+function nextSlide(){ if(slideIndex<slideDeck.length-1){ slideIndex++; renderSlide(); } }
+function prevSlide(){ if(slideIndex>0){ slideIndex--; renderSlide(); } }
+function goSlide(i){ slideIndex=i; renderSlide(); }
+
+/* ============ التصدير ============ */
+function buildSummaryHTML(){
+  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>ملخص التكوين المتخصص</title>
+  <style>
+    body{font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;padding:30px;color:#1c2b24}
+    h1{color:#0b5d3b;border-bottom:3px solid #c9a227;padding-bottom:8px}
+    h2{color:#073d27;margin-top:28px;border-right:4px solid #c9a227;padding-right:10px}
+    h3{color:#0b5d3b;margin-top:16px}
+    .box{background:#f4f7f5;border:1px solid #d7e2dc;padding:10px 14px;border-radius:8px;margin:8px 0}
+    table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+    td,th{border:1px solid #ccc;padding:6px;text-align:right;vertical-align:top}
+    th{background:#e8f3ee;color:#073d27}
+    .footer{margin-top:30px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666;text-align:center}
+    @media print { body{padding:10px} h2{page-break-after:avoid} }
+  </style></head><body>`;
+  html += `<div style="text-align:center;margin-bottom:10px">
+    <div style="font-size:14px;color:#0b5d3b;font-weight:700">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+    <div style="font-size:13px;color:#0b5d3b">وزارة التربية الوطنية</div>
+    <div style="font-size:12px;color:#666">المعهد الوطني لتكوين مستخدمي التربية وتحسين مستواهم — الحراش</div>
+  </div>`;
+  html += `<h1>ملخص التكوين المتخصص</h1>`;
+  html += `<p><b>المستخدم:</b> ${esc(currentUser?.firstName)} ${esc(currentUser?.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")}</p>`;
+  units.forEach(u=>{
+    html += `<h2>${esc(u.title)}</h2><p><b>الحجم الساعي:</b> ${esc(u.hours||"—")} | <b>الفئة:</b> ${esc(u.target||"—")}</p>`;
+    if(u.intro) html += `<div class="box"><b>المقدمة:</b><br>${esc(u.intro)}</div>`;
+    if(u.guide) html += `<div class="box"><b>توجيه المؤطر:</b><br>${esc(u.guide)}</div>`;
+    html += `<h3>المحاور</h3><table><tr><th>الرقم</th><th>الموضوع</th><th>العناصر</th><th>الكفاءات</th><th>المدة</th><th>التقويم</th></tr>`;
+    (u.axes||[]).forEach(a=>{
+      html += `<tr><td>${esc(a.num||"")}</td><td>${esc(a.title||"")}</td>
+      <td>${esc(a.elements||"").replace(/\n/g,"<br>")}</td>
+      <td>${esc(a.comp||"").replace(/\n/g,"<br>")}</td>
+      <td>${esc(a.dur||"")}</td>
+      <td>${esc(a.eval||"").replace(/\n/g,"<br>")}</td></tr>`;
+    });
+    html += `</table>`;
+  });
+  html += `<div class="footer">منصة التكوين المتخصص — وزارة التربية الوطنية © 2025</div>`;
+  html += `</body></html>`;
+  return html;
+}
+function exportWord(){
+  const blob = new Blob([buildSummaryHTML()], {type:"application/msword"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "ملخص_التكوين_المتخصص.doc"; a.click(); toast("📄 تم إنشاء ملخص Word");
+}
+function exportPDF(){
+  const w = window.open("", "_blank");
+  w.document.write(buildSummaryHTML());
+  w.document.close();
+  setTimeout(()=>{ w.focus(); w.print(); }, 400);
+  toast("📄 نافذة الطباعة فُتحت — اختر «حفظ كـ PDF»");
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({units}, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "منصة_التكوين.json"; a.click(); toast("💾 تم الحفظ");
+}
+
+/* ============ المستخدمون ============ */
+async function showUsers(){
+  try{
+    allUsersCache = await api("/api/users");
+    document.getElementById("usersBody").innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:var(--green-l)"><th style="padding:8px;border:1px solid var(--border)">الاسم واللقب</th>
+      <th style="padding:8px;border:1px solid var(--border)">البريد</th>
+      <th style="padding:8px;border:1px solid var(--border)">الصفة</th>
+      <th style="padding:8px;border:1px solid var(--border)">الحالة</th>
+      <th style="padding:8px;border:1px solid var(--border)">التسجيل</th>
+      <th style="padding:8px;border:1px solid var(--border)">إجراءات</th></tr>
+      ${allUsersCache.map(u=>`<tr>
+        <td style="padding:8px;border:1px solid var(--border)">${esc(u.firstName)} ${esc(u.lastName)}</td>
+        <td style="padding:8px;border:1px solid var(--border)">${esc(u.email)}</td>
+        <td style="padding:8px;border:1px solid var(--border)">${u.role==="admin"?"مدير":"متكون"}</td>
+        <td style="padding:8px;border:1px solid var(--border)"><span class="${u.verified?"verified-badge":"unverified-badge"}">${u.verified?"مفعّل":"غير مفعّل"}</span></td>
+        <td style="padding:8px;border:1px solid var(--border)">${new Date(u.createdAt).toLocaleDateString("ar-DZ")}</td>
+        <td style="padding:8px;border:1px solid var(--border);white-space:nowrap">
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="openEditUser('${u.id}')">✏️</button>
+          ${u.id!=="u_admin"?`<button class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="deleteUser('${u.id}')">🗑</button>`:""}
+        </td>
+      </tr>`).join("")}
+    </table>`;
+    document.getElementById("usersModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function openEditUser(id){
+  const u = allUsersCache.find(x=>x.id===id);
+  document.getElementById("euId").value = id;
+  document.getElementById("euFirst").value = u.firstName;
+  document.getElementById("euLast").value = u.lastName;
+  document.getElementById("euRole").value = u.role;
+  document.getElementById("editUserModal").classList.add("open");
+}
+async function saveEditUser(){
+  const id = document.getElementById("euId").value;
+  try{
+    await api("/api/users/"+id,"PUT",{
+      firstName: document.getElementById("euFirst").value.trim(),
+      lastName: document.getElementById("euLast").value.trim(),
+      role: document.getElementById("euRole").value
+    });
+    closeModal("editUserModal"); showUsers(); toast("✅ تم التعديل");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteUser(id){
+  if(!confirm("حذف هذا المستخدم؟")) return;
+  try{
+    await api("/api/users/"+id,"DELETE");
+    showUsers(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ إعدادات الحساب ============ */
+function openProfileModal(){
+  accTab("profile");
+  document.getElementById("pFirst").value = currentUser.firstName;
+  document.getElementById("pLast").value = currentUser.lastName;
+  document.getElementById("pEmail").value = currentUser.email;
+  document.getElementById("accountModal").classList.add("open");
+}
+function accTab(t){
+  document.getElementById("tabAccProfile").classList.toggle("active", t==="profile");
+  document.getElementById("tabAccEmail").classList.toggle("active", t==="email");
+  document.getElementById("tabAccPass").classList.toggle("active", t==="pass");
+  document.getElementById("accProfile").classList.toggle("hidden", t!=="profile");
+  document.getElementById("accEmail").classList.toggle("hidden", t!=="email");
+  document.getElementById("accPass").classList.toggle("hidden", t!=="pass");
+}
+async function saveProfile(){
+  try{
+    const updated = await api("/api/auth/profile","PUT",{
+      firstName: document.getElementById("pFirst").value.trim(),
+      lastName: document.getElementById("pLast").value.trim()
+    });
+    currentUser = updated;
+    document.getElementById("userName").textContent = updated.firstName + " " + updated.lastName;
+    toast("✅ تم تحديث الاسم واللقب");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function requestEmailChange(){
+  try{
+    const newEmail = document.getElementById("newEmail").value.trim();
+    const password = document.getElementById("emailPass").value;
+    const r = await api("/api/auth/change-email","POST",{ newEmail, password });
+    pendingEmail = newEmail;
+    document.getElementById("emailChangeBox").classList.remove("hidden");
+    document.getElementById("devCodeEmail").innerHTML = r.devCode
+      ? `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>` : "";
+    toast("📧 تم إرسال رمز التأكيد إلى البريد الجديد");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function confirmEmailChange(){
+  try{
+    const code = document.getElementById("emailCode").value.trim();
+    const updated = await api("/api/auth/confirm-email-change","POST",{ newEmail: pendingEmail, code });
+    currentUser = updated;
+    document.getElementById("pEmail").value = updated.email;
+    document.getElementById("emailChangeBox").classList.add("hidden");
+    document.getElementById("newEmail").value = "";
+    document.getElementById("emailPass").value = "";
+    document.getElementById("emailCode").value = "";
+    toast("✅ تم تغيير البريد الإلكتروني");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function changePassword(){
+  const cur = document.getElementById("curPass").value;
+  const np = document.getElementById("newPass").value;
+  const np2 = document.getElementById("newPass2").value;
+  if(np !== np2){ toast("⚠️ كلمتا المرور غير متطابقتين"); return; }
+  try{
+    await api("/api/auth/change-password","PUT",{ currentPassword: cur, newPassword: np });
+    document.getElementById("curPass").value="";
+    document.getElementById("newPass").value="";
+    document.getElementById("newPass2").value="";
+    toast("✅ تم تغيير كلمة المرور");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ الانشغالات ============ */
+function openIssueModal(){
+  document.getElementById("issueSubject").value = "";
+  document.getElementById("issueMessage").value = "";
+  document.getElementById("issueModal").classList.add("open");
+}
+async function submitIssue(){
+  try{
+    await api("/api/issues","POST",{
+      subject: document.getElementById("issueSubject").value.trim(),
+      message: document.getElementById("issueMessage").value.trim()
+    });
+    closeModal("issueModal"); toast("📝 تم إرسال الانشغال");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function showIssues(){
+  try{
+    const issues = await api("/api/issues");
+    const isAdmin = currentUser.role==="admin";
+    document.getElementById("issuesTitle").textContent = isAdmin ? "📥 الانشغالات الواردة" : "📤 انشغالاتي";
+    if(!issues.length){ document.getElementById("issuesBody").innerHTML = '<div class="empty">لا توجد انشغالات</div>'; }
+    else{
+      document.getElementById("issuesBody").innerHTML = issues.map(i=>`
+        <div class="issue-card">
+          <div class="head">
+            <span class="subject">${esc(i.subject)}</span>
+            <span class="${i.status==="answered"?"status-answered":"status-pending"}">${i.status==="answered"?"تم الرد":"قيد الانتظار"}</span>
+          </div>
+          <div class="meta">${esc(i.userName)} — ${esc(i.userEmail)} — ${new Date(i.createdAt).toLocaleString("ar-DZ")}</div>
+          <div class="msg">${esc(i.message)}</div>
+          ${i.reply?`<div class="reply"><b>الرد:</b> ${esc(i.reply)}</div>`:""}
+          ${isAdmin?`<div style="margin-top:8px"><button class="btn btn-primary" style="padding:4px 12px;font-size:12px" onclick="openReply('${i.id}')">✏️ ${i.reply?"تعديل الرد":"الرد"}</button></div>`:""}
+        </div>`).join("");
+    }
+    document.getElementById("issuesModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function openReply(id){
+  try{
+    issuesCache = await api("/api/issues");
+    const i = issuesCache.find(x=>x.id===id);
+    document.getElementById("replyId").value = id;
+    document.getElementById("replyOriginal").innerHTML =
+      `<b>${esc(i.subject)}</b><br><span style="color:#666">${esc(i.userName)}</span><br><br>${esc(i.message)}`;
+    document.getElementById("replyText").value = i.reply||"";
+    document.getElementById("replyModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function sendReply(){
+  const id = document.getElementById("replyId").value;
+  try{
+    await api("/api/issues/"+id,"PUT",{ reply: document.getElementById("replyText").value.trim() });
+    closeModal("replyModal"); showIssues(); toast("✅ تم إرسال الرد");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ بدء التشغيل ============ */
+(async function init(){
+  if(token){
+    try{
+      currentUser = await api("/api/auth/me");
+      await afterLogin();
+    }catch{ logout(); }
+  }
+})();
+</script>
+</body>
+</html>
