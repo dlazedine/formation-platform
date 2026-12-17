@@ -291,8 +291,8 @@
     </div>
     <div>
       <h4>📌 معلومات</h4>
-      <p>الإصدار: 1.0 — 2025</p>
-      <p>جميع الحقوق محفوظة © المقاطعة الثانية قسنطينة الهلالي درويش وزارة التربية الوطنية</p>
+      <p>الإصدار: 1.0 — 2027</p>
+      <p>جميع الحقوق محفوظة © المقاطعة الثانية قسنطينة </p>
     </div>
   </div>
   <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية — المفتشية العامة </div>
@@ -608,8 +608,8 @@ async function afterLogin(){
   const isAdmin = currentUser.role==="admin";
   document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden", !isAdmin));
   document.querySelectorAll(".user-only").forEach(el=>el.classList.toggle("hidden", isAdmin));
-  document.getElementById("footerAdmin").textContent = isAdmin ? "المدير العام" : "المدير العام";
-  document.getElementById("footerEmail").textContent = "admin@education.dz";
+  document.getElementById("footerAdmin").textContent = isAdmin ? "المدير العام" : "لهلالي درويش";
+  document.getElementById("footerEmail").textContent = "lehlaliazedine68@gmail.com";
   await loadUnits();
   if(!units.length && isAdmin){
     for(const u of ORIGINAL_DATA){
@@ -921,7 +921,7 @@ function goSlide(i){ slideIndex=i; renderSlide(); }
 
 /* ============ التصدير ============ */
 function buildSummaryHTML(){
-  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>ملخص التكوين التحضيري والمتخصص</title>
+  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>ملخص التّكوين التّحضيري والمتخصص</title>
   <style>
     body{font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;padding:30px;color:#1c2b24}
     h1{color:#0b5d3b;border-bottom:3px solid #c9a227;padding-bottom:8px}
