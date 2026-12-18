@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -20,7 +20,15 @@ const supabase = createClient(
 
 app.use(cors());
 app.use(express.json({ limit: "25mb" }));
-app.use(express.static(__dirname));
+const rateLimit = require("express-rate-limit");
+app.use(
+  ["/api/auth/login", "/api/auth/verify-otp", "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/register", "/api/auth/confirm-email-change"],
+  rateLimit({ windowMs: 15 * 60 * 1000, max: 30, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false,
+    message: { error: "محاولات كثيرة، أعد المحاولة بعد 15 دقيقة" } })
+);
+["data.js", "logo.png"].forEach(f =>
+  app.get("/" + f, (req, res, next) =>
+    res.sendFile(path.join(__dirname, f), err => { if (err && !res.headersSent) next(); })));
 
 /* ============ إرسال البريد ============ */
 async function sendEmail(to, subject, html) {
@@ -117,7 +125,7 @@ app.post("/api/auth/register", async (req, res) => {
     try {
       const mailRes = await sendEmail(email, "رمز تفعيل حسابك — منصة التكوين المتخصص", html);
       const payload = { message: "تم إرسال رمز التفعيل إلى بريدك" };
-      if (mailRes.dev) payload.devCode = code;
+      if (mailRes.dev && process.env.NODE_ENV !== "production") payload.devCode = code;
       res.json(payload);
     } catch (e) { res.status(500).json({ error: e.message }); }
   } catch (e) { res.status(500).json({ error: "خطأ في الخادم" }); }
@@ -156,7 +164,7 @@ app.post("/api/auth/resend-otp", async (req, res) => {
       <div style="font-size:30px;font-weight:800;letter-spacing:6px;color:#0b5d3b">${code}</div></div>`;
     const mailRes = await sendEmail(email, subject, html);
     const payload = { message: "تم إرسال الرمز" };
-    if (mailRes.dev) payload.devCode = code;
+    if (mailRes.dev && process.env.NODE_ENV !== "production") payload.devCode = code;
     res.json(payload);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -209,7 +217,7 @@ app.post("/api/auth/change-email", auth, async (req, res) => {
       <div style="font-size:30px;font-weight:800;letter-spacing:6px;color:#0b5d3b">${code}</div></div>`;
     const mailRes = await sendEmail(newEmail, "تأكيد تغيير البريد", html);
     const payload = { message: "تم إرسال رمز التأكيد إلى البريد الجديد" };
-    if (mailRes.dev) payload.devCode = code;
+    if (mailRes.dev && process.env.NODE_ENV !== "production") payload.devCode = code;
     res.json(payload);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -234,7 +242,7 @@ app.post("/api/auth/forgot-password", async (req, res) => {
       <div style="font-size:30px;font-weight:800;letter-spacing:6px;color:#0b5d3b">${code}</div></div>`;
     const mailRes = await sendEmail(email, "إعادة تعيين كلمة المرور", html);
     const payload = { message: "تم إرسال رمز إعادة التعيين" };
-    if (mailRes.dev) payload.devCode = code;
+    if (mailRes.dev && process.env.NODE_ENV !== "production") payload.devCode = code;
     res.json(payload);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -342,3 +350,4 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`👤 المدير: ${process.env.ADMIN_EMAIL || "admin@education.dz"}`);
   console.log(RESEND_API_KEY ? "📧 البريد: Resend مُفعّل" : "📧 البريد: وضع التطوير");
 });
+

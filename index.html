@@ -146,12 +146,62 @@
   .tab-mini button.active{background:var(--green);color:#fff;border-color:var(--green)}
   .verified-badge{background:#e8f3ee;color:#0b5d3b;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
   .unverified-badge{background:#fdf6e0;color:#7a6314;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+
+  /* ===== إضافات v2 ===== */
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .toolbar{top:var(--hh,88px)}
+  @media(max-width:700px){.toolbar{position:static;flex-wrap:nowrap;overflow-x:auto}.toolbar .btn{white-space:nowrap}}
+  .axis-body,.intro-box,.guide-box,.att-item,.slide-stage p,.slide-stage li{font-size:calc(13.5px*var(--fs,1))}
+  .sm{padding:4px 10px!important;font-size:11.5px!important}
+  .bar{height:9px;border-radius:9px;background:#dbe8e1;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:9px;transition:width .4s}
+  .gp{background:var(--green-l);border:1px solid #c5ded2;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px}
+  .gp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--green-d)}
+  .up{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .up .bar{flex:1 1 180px;margin:0}.up small{color:var(--muted)}
+  .chk{border:1px solid #c5ded2;background:#fff;color:var(--green-d);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chk.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .axis.done{border-color:var(--green);box-shadow:0 0 0 2px rgba(11,93,59,.12)}
+  .extras{margin-top:10px;border-top:1px dashed var(--border);padding-top:10px}
+  .note{width:100%;min-height:62px;margin:6px 0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;background:#fffdf5}
+  .flash{animation:fl 1.8s}@keyframes fl{0%,60%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:none}}
+  .sq{width:100%;padding:12px 14px;font-size:15px;border:2px solid var(--green);border-radius:12px;font-family:inherit;margin-bottom:12px}
+  .sr{border:1px solid var(--border);border-radius:11px;padding:10px 13px;margin-bottom:8px;cursor:pointer;background:#fbfdfc}
+  .sr:hover{background:var(--green-l);border-color:#bcd9cc}
+  .sr-h{font-weight:700;color:var(--green-d);font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sr-s{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.8}
+  mark{background:#ffe9a8;color:#3a2f00;border-radius:3px;padding:0 2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:11.5px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:#fff}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;background:linear-gradient(135deg,#f7fbf9,#eef7f2)}
+  .stat b{display:block;font-size:22px;color:var(--green-d)}.stat span{font-size:12px;color:var(--muted)}
+  .warn{background:#fdf6e0;border:1px solid #eadfae;color:#7a6314;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:12px}
+  body.dark{--bg:#0e1814;--card:#15241d;--ink:#e4eee8;--muted:#9bb2a6;--border:#2b4036;--green-l:#1c3328;color-scheme:dark}
+  body.dark .unit-head h2,body.dark .axis-head b,body.dark .sidebar h3,body.dark .modal h3,body.dark .field label,body.dark .auth-wrap h2,
+  body.dark .badge,body.dark .pano-name,body.dark .gp-top,body.dark .sr-h,body.dark .stat b,body.dark h3,body.dark .tabs button,body.dark .tab-mini button{color:#a8e0c4}
+  body.dark .tabs button.active,body.dark .tab-mini button.active{color:#fff}
+  body.dark .toolbar,body.dark .modal,body.dark .axis,body.dark .att-item,body.dark .pano-item,body.dark .unit-item:not(.active),body.dark .issue-card,
+  body.dark .field input,body.dark .field textarea,body.dark .field select,body.dark .sq,body.dark .sr,body.dark .chip:not(.on),body.dark .chk:not(.on),
+  body.dark .btn:not(.btn-primary):not(.btn-gold):not(.btn-red):not(.btn-ghost){background:var(--card);color:var(--ink)}
+  body.dark .btn-ghost{background:#1c3328;color:#cfe8da;border-color:#2b4036}
+  body.dark .axis-head{background:#1c3328}body.dark .intro-box,body.dark .stat{background:#183026;border-color:#2b4036}
+  body.dark .guide-box,body.dark .warn,body.dark .badge.gold{background:#2a2614;color:#ecd98a;border-color:#4a4220}
+  body.dark .note{background:#1d2a22;color:var(--ink)}body.dark .bar{background:#243a30}
+  body.dark .modal-back .modal [style*="background:#f7faf8"]{background:#183026!important}
+
+  .seal-img{width:50px;height:50px;object-fit:contain;border-radius:50%}
+  .notice{background:#fdf6e0;border-bottom:1px solid #eadfae;color:#7a6314;font-size:12.5px;text-align:center;padding:7px 14px;line-height:1.7}
+  .notice-box{background:#fdf6e0;border:1px solid #eadfae;color:#7a6314;border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.8;margin-bottom:14px;text-align:center}
+  body.dark .notice,body.dark .notice-box{background:#2a2614;color:#ecd98a;border-color:#4a4220}
 </style>
 </head>
 <body>
 
 <header>
   <div class="seal" title="وزارة التربية الوطنية — الجمهورية الجزائرية الديمقراطية الشعبية">
+    <img class="seal-img" src="logo.png" alt="الشعار" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'">
     <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="30" fill="none" stroke="#0b5d3b" stroke-width="2"/>
       <circle cx="32" cy="32" r="24" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="3 2"/>
@@ -168,14 +218,17 @@
   </div>
   <div class="user-chip hidden" id="userChip">
     <span id="userName"></span>
+    <button onclick="toggleTheme()" title="الوضع الليلي">🌓</button><button onclick="fontStep(-1)" title="تصغير الخط">أ-</button><button onclick="fontStep(1)" title="تكبير الخط">أ+</button>
     <button class="gold" onclick="openProfileModal()">⚙️ حسابي</button>
     <button onclick="logout()">خروج</button>
   </div>
 </header>
+<div class="notice">ℹ️ المنصة لا تقوم مقام وزارة التربية الوطنية، وإنما هي دعامة تربوية تُعنى بالشأن التربوي وتساهم في إثرائه.</div>
 
 <!-- ============ شاشة المصادقة ============ -->
 <div id="authScreen" class="auth-wrap">
   <h2>مرحباً بكم</h2>
+  <div class="notice-box"><b>تنبيه:</b> المنصة لا تقوم مقام وزارة التربية الوطنية، وإنما هي دعامة تربوية تُعنى بالشأن التربوي وتساهم في إثرائه.</div>
   <p class="sub">سجّل للوصول إلى محتوى التّكوين التّحضيري والمتخصص</p>
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="switchTab('login')">دخول</button>
@@ -256,6 +309,10 @@
     <button class="btn btn-ghost admin-only" onclick="showUsers()">👥 المستخدمون</button>
     <button class="btn btn-gold" onclick="openIssueModal()">📝 طرح انشغال</button>
     <button class="btn btn-ghost admin-only" onclick="showIssues()">📥 الانشغالات</button>
+    <button class="btn btn-primary" onclick="openSearch()" title="Ctrl+K">🔍 بحث</button>
+    <button class="btn btn-ghost" onclick="openProgress()">📈 تقدّمي</button>
+    <button class="btn btn-ghost admin-only" onclick="showStats()">📊 إحصائيات</button>
+    <button class="btn btn-ghost admin-only" onclick="importJSON()">📤 استيراد JSON</button>
   </div>
   <main>
     <div class="layout">
@@ -285,7 +342,7 @@
     </div>
     <div>
       <h4>👤 إدارة المنصة</h4>
-      <p><b>المدير:</b> <span id="footerAdmin">—</span></p>
+      <p><b>المدير :</b> <span id="footerAdmin">—</span></p>
       <p><b>البريد:</b> <span id="footerEmail">—</span></p>
       <p><b>الجهة المشرفة:</b> وزارة التربية الوطنية</p>
     </div>
@@ -295,7 +352,7 @@
       <p>جميع الحقوق محفوظة © المقاطعة الثانية قسنطينة </p>
     </div>
   </div>
-  <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية — المفتشية العامة </div>
+  <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية — المفتشية العامة <br>المنصة لا تقوم مقام وزارة التربية الوطنية، وإنما هي دعامة تربوية تُعنى بالشأن التربوي وتساهم في إثرائه.</div>
 </footer>
 
 <!-- Modal: unit -->
@@ -428,6 +485,25 @@
   <button class="btn btn-primary" onclick="sendReply()">إرسال الرد</button></div>
 </div></div>
 
+
+<div class="modal-back" id="searchModal"><div class="modal" style="width:min(720px,100%)">
+  <h3>🔍 بحث في المحتوى</h3>
+  <input id="sq" class="sq" placeholder="ابحث في العناوين والعناصر والكفاءات والتقويم…" oninput="doSearch()">
+  <div id="sres"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('searchModal')">إغلاق</button></div>
+</div></div>
+<div class="modal-back" id="progModal"><div class="modal" style="width:min(760px,100%)">
+  <h3>📈 متابعة تقدّمي</h3><div id="progBody"></div>
+  <p class="hint">يُحفظ التقدّم والملاحظات على هذا الجهاز وهذا المتصفح فقط.</p>
+  <div class="modal-actions"><button class="btn btn-red" onclick="resetProgress()">تصفير</button>
+  <button class="btn btn-gold" onclick="printProgress()">🖨 طباعة بطاقة المتابعة</button>
+  <button class="btn btn-primary" onclick="closeModal('progModal')">إغلاق</button></div>
+</div></div>
+<div class="modal-back" id="statsModal"><div class="modal" style="width:min(820px,100%)">
+  <h3>📊 لوحة إحصائيات المنصة</h3><div id="statsBody"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('statsModal')">إغلاق</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
@@ -473,9 +549,13 @@ async function api(path, method="GET", body=null){
   const opts = { method, headers: { "Content-Type":"application/json" } };
   if(token) opts.headers.Authorization = "Bearer " + token;
   if(body) opts.body = JSON.stringify(body);
-  const r = await fetch(path, opts);
+  let r;
+  try{ r = await fetch(path, opts); }catch{ throw new Error("تعذّر الاتصال بالخادم — تأكد أنه يعمل"); }
   const data = await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(data.error || "خطأ");
+  if(!r.ok){
+    if(r.status===401 && method==="GET" && token){ logout(); throw new Error("انتهت الجلسة، سجّل الدخول من جديد"); }
+    throw new Error(data.error || "خطأ ("+r.status+")");
+  }
   return data;
 }
 
@@ -669,10 +749,13 @@ function renderContent(){
   html += `<h3 style="color:var(--green-d);margin:6px 0 12px">🧩 المحاور</h3>`;
   (u.axes||[]).forEach((a,i)=>{
     html += `
-    <div class="axis">
+    <div class="axis ${isDone(a.id)?'done':''}" id="ax_${a.id}">
       <div class="axis-head">
         <div class="axis-num">${esc(a.num||i+1)}</div>
         <b>${esc(a.title)}</b>
+        <button class="chk ${isDone(a.id)?'on':''}" onclick="toggleDone('${a.id}')">${isDone(a.id)?'✔ تمّت المراجعة':'☐ تمّت المراجعة'}</button>
+        ${isAdmin?`<button class="btn btn-ghost sm" ${i===0?'disabled':''} onclick="moveAxis('${u.id}','${a.id}',-1)" title="رفع">⬆</button>
+        <button class="btn btn-ghost sm" ${i===(u.axes.length-1)?'disabled':''} onclick="moveAxis('${u.id}','${a.id}',1)" title="خفض">⬇</button>`:''}
         ${isAdmin?`<button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px" onclick="openAxisModal('${u.id}','${a.id}')">✏️</button>
         <button class="btn btn-red" style="padding:4px 9px;font-size:11.5px" onclick="deleteAxis('${u.id}','${a.id}')">🗑</button>`:''}
       </div>
@@ -683,6 +766,7 @@ function renderContent(){
           <div><span class="lbl">المدة</span><span class="badge">${esc(a.dur||"—")}</span></div>
           <div style="flex:1"><span class="lbl">التقويم</span><div>${nl2li(a.eval)}</div></div>
         </div>
+        ${axisExtras(u,a)}
         <div class="attachments">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="lbl" style="margin:0">📎 المرفقات (${(a.atts||[]).length})</span>
@@ -696,7 +780,8 @@ function renderContent(){
               <span class="kind">${att.kind}</span>
               <span class="name">${esc(att.name)}</span>
               <div>
-                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="previewAtt('${u.id}','${a.id}',${ai})">👁</button>
+                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="previewAtt('${u.id}','${a.id}',${ai})" title="معاينة">👁</button>
+                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="downloadAtt('${u.id}','${a.id}',${ai})" title="تحميل">⬇</button>
                 ${isAdmin?`<button class="btn btn-red" style="padding:4px 8px;font-size:11.5px" onclick="removeAtt('${u.id}','${a.id}',${ai})">✕</button>`:''}
               </div>
             </div>`).join("")}
@@ -823,6 +908,7 @@ function saveAttachment(){
   const file = document.getElementById("attFile").files[0];
   if(!file){ toast("⚠️ اختر ملفاً"); return; }
   const ext = file.name.split(".").pop().toLowerCase();
+  if(file.size>8*1048576){ toast("⚠️ الملف يتجاوز 8 ميغابايت — اضغطه أولاً"); return; }
   if(["ppt","pptx","xls","xlsx"].includes(ext)){ toast("⚠️ حوّل إلى PDF أولاً"); return; }
   const reader = new FileReader();
   reader.onload = async e=>{
@@ -884,7 +970,7 @@ function showPanorama(items, title){
       return `<div class="pano-item">${media}
         <div class="pano-name">${esc(a.name)}</div>
         <div class="pano-kind">${esc(it.ctx)}</div>
-        <div style="padding:0 8px 8px"><a href="${a.data}" download="${a.name}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
+        <div style="padding:0 8px 8px"><a href="${a.data}" download="${esc(a.name)}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
       </div>`;
     }).join("")+'</div>';
   }
@@ -920,7 +1006,7 @@ function prevSlide(){ if(slideIndex>0){ slideIndex--; renderSlide(); } }
 function goSlide(i){ slideIndex=i; renderSlide(); }
 
 /* ============ التصدير ============ */
-function buildSummaryHTML(){
+function buildSummaryHTML(list=units, withNotes=false){
   let html = `<html dir="rtl"><head><meta charset="utf-8"><title>ملخص التّكوين التّحضيري والمتخصص</title>
   <style>
     body{font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;padding:30px;color:#1c2b24}
@@ -941,7 +1027,7 @@ function buildSummaryHTML(){
   </div>`;
   html += `<h1>ملخص التّكوين التّحضيري والمتخصص</h1>`;
   html += `<p><b>المستخدم:</b> ${esc(currentUser?.firstName)} ${esc(currentUser?.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")}</p>`;
-  units.forEach(u=>{
+  list.forEach(u=>{
     html += `<h2>${esc(u.title)}</h2><p><b>الحجم الساعي:</b> ${esc(u.hours||"—")} | <b>الفئة:</b> ${esc(u.target||"—")}</p>`;
     if(u.intro) html += `<div class="box"><b>المقدمة:</b><br>${esc(u.intro)}</div>`;
     if(u.guide) html += `<div class="box"><b>توجيه المؤطر:</b><br>${esc(u.guide)}</div>`;
@@ -953,9 +1039,9 @@ function buildSummaryHTML(){
       <td>${esc(a.dur||"")}</td>
       <td>${esc(a.eval||"").replace(/\n/g,"<br>")}</td></tr>`;
     });
-    html += `</table>`;
+    html += `</table>`; if(withNotes) html += notesHTML(u);
   });
-  html += `<div class="footer">منصة التّكوين التّحضيري والمتخصص — وزارة التربية الوطنية © المقاطعة الثانية - لهلالي درويش</div>`;
+  html += `<div class="footer">هذه الوثيقة صادرة عن دعامة تربوية ولا تقوم مقام وثيقة رسمية للوزارة.<br>منصة التّكوين التّحضيري والمتخصص — وزارة التربية الوطنية © المقاطعة الثانية - لهلالي درويش</div>`;
   html += `</body></html>`;
   return html;
 }
@@ -1161,6 +1247,178 @@ async function sendReply(){
     }catch{ logout(); }
   }
 })();
+</script>
+
+<script>
+/* ===== إضافات v2 ===== */
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const uk=n=>`fp_${n}_${currentUser&&currentUser.id||"x"}`;
+let prog={}, notes={};
+function loadLocal(){ prog=LS(uk("prog"),{}); notes=LS(uk("notes"),{}); }
+function saveLocal(){ try{ localStorage.setItem(uk("prog"),JSON.stringify(prog)); localStorage.setItem(uk("notes"),JSON.stringify(notes)); }catch{ toast("⚠️ تعذّر الحفظ المحلي"); } }
+const isDone=id=>!!prog[id];
+function unitStat(u){ const ax=u.axes||[], d=ax.filter(a=>prog[a.id]).length; return {d,t:ax.length,p:ax.length?Math.round(d/ax.length*100):0}; }
+function totalStat(){ let d=0,t=0; units.forEach(u=>{const s=unitStat(u); d+=s.d; t+=s.t;}); return {d,t,p:t?Math.round(d/t*100):0}; }
+
+/* تفضيلات العرض */
+function initPrefs(){ document.body.classList.toggle("dark", localStorage.fp_theme==="dark"); document.documentElement.style.setProperty("--fs", localStorage.fp_fs||1); }
+function toggleTheme(){ localStorage.fp_theme = document.body.classList.contains("dark")?"light":"dark"; initPrefs(); }
+function fontStep(d){ localStorage.fp_fs = Math.min(1.5,Math.max(.85,+((+(localStorage.fp_fs||1))+d*.1).toFixed(2))); initPrefs(); }
+function setHH(){ document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight+"px"); }
+initPrefs(); setHH(); addEventListener("resize",setHH);
+
+/* ربط مع الدوال الأصلية */
+const _al=afterLogin; afterLogin=async function(){ loadLocal(); initPrefs(); setTimeout(setHH,50); return _al(); };
+const _ru=renderUnits; renderUnits=function(){
+  _ru();
+  let g=document.getElementById("gProg");
+  if(!g){ g=document.createElement("div"); g.id="gProg"; document.getElementById("unitList").before(g); }
+  const t=totalStat();
+  g.innerHTML=`<div class="gp"><div class="gp-top"><span>إنجازي العام</span><b>${t.p}%</b></div><div class="bar"><i style="width:${t.p}%"></i></div><button class="btn-link" onclick="openProgress()">تفاصيل المتابعة ›</button></div>`;
+  document.querySelectorAll("#unitList .unit-item").forEach((el,i)=>{ if(units[i]) el.querySelector("small").insertAdjacentHTML("beforeend",` — ${unitStat(units[i]).p}%`); });
+};
+const _rc=renderContent; renderContent=function(){
+  _rc();
+  const u=units.find(x=>x.id===activeUnitId), h=document.querySelector(".unit-head");
+  if(!u||!h) return;
+  const s=unitStat(u);
+  h.insertAdjacentHTML("beforeend",`<div class="up"><div class="bar"><i style="width:${s.p}%"></i></div><small>${s.d} من ${s.t} محاور تمّت مراجعتها (${s.p}%)</small><button class="btn btn-ghost sm" onclick="printUnit('${u.id}')">🖨 طباعة الوحدة</button><button class="btn btn-gold sm" onclick="downloadUnitDoc('${u.id}')">⬇ ملخص الوحدة (Word)</button></div>`);
+};
+
+/* مراجعة المحاور + الملاحظات */
+function toggleDone(id){
+  if(prog[id]) delete prog[id]; else prog[id]=1;
+  saveLocal(); const y=scrollY; renderUnits(); renderContent(); scrollTo(0,y);
+  const u=units.find(x=>x.id===activeUnitId); if(u&&prog[id]&&unitStat(u).p===100) toast("🎉 أتممت مراجعة هذه الوحدة");
+}
+function axisExtras(u,a){
+  return `<div class="extras"><span class="lbl">📝 ملاحظاتي الخاصة <small style="font-weight:400;color:var(--muted)">(تُحفظ على هذا الجهاز)</small></span>
+    <textarea class="note" data-aid="${a.id}" placeholder="دوّن ملاحظاتك…">${esc(notes[a.id]||"")}</textarea>
+    <button class="btn btn-ghost sm" onclick="askAbout('${u.id}','${a.id}')">❓ اطرح انشغالاً حول هذا المحور</button></div>`;
+}
+document.addEventListener("input",e=>{ const t=e.target; if(t.classList&&t.classList.contains("note")){ if(t.value.trim()) notes[t.dataset.aid]=t.value; else delete notes[t.dataset.aid]; saveLocal(); } });
+function askAbout(unitId,axisId){
+  const u=units.find(x=>x.id===unitId), a=u.axes.find(x=>x.id===axisId);
+  openIssueModal();
+  document.getElementById("issueSubject").value="استفسار حول: "+a.title;
+  document.getElementById("issueMessage").value=`[${u.title} — المحور ${a.num||""}: ${a.title}]\n`;
+  document.getElementById("issueMessage").focus();
+}
+
+/* البحث الشامل */
+function nz(s){ let o="",m=[]; for(let i=0;i<s.length;i++){ const c=s[i]; if(/[\u064B-\u0652\u0640]/.test(c)) continue; o+=c.replace(/[أإآ]/,"ا").replace("ى","ي").replace("ة","ه").toLowerCase(); m.push(i); } return {o,m}; }
+let _st;
+function openSearch(){ document.getElementById("searchModal").classList.add("open"); const i=document.getElementById("sq"); i.value=""; document.getElementById("sres").innerHTML='<div class="empty">اكتب كلمة أو أكثر للبحث في كل الوحدات (Ctrl+K)</div>'; setTimeout(()=>i.focus(),50); }
+function doSearch(){ clearTimeout(_st); _st=setTimeout(runSearch,150); }
+function runSearch(){
+  const q=document.getElementById("sq").value.trim(), box=document.getElementById("sres");
+  if(q.length<2){ box.innerHTML='<div class="empty">اكتب حرفين على الأقل</div>'; return; }
+  const terms=nz(q).o.split(/\s+/).filter(Boolean), out=[];
+  const add=(u,a,label,txt,w)=>{
+    if(!txt) return; const n=nz(txt);
+    if(!terms.every(t=>n.o.includes(t))) return;
+    const p=n.o.indexOf(terms[0]), L=terms[0].length;
+    const s0=Math.max(0,p-45), e0=Math.min(n.m.length,p+L+90);
+    const from=n.m[s0], hs=n.m[p], he=n.m[p+L-1]+1, to=n.m[e0-1]+1;
+    out.push({w, html:`<div class="sr" onclick="gotoHit('${u.id}','${a?a.id:""}')"><div class="sr-h">${esc(u.title)}${a?" › "+esc((a.num||"")+" "+a.title):""}<span class="badge">${label}</span></div><div class="sr-s">${s0?"…":""}${esc(txt.slice(from,hs))}<mark>${esc(txt.slice(hs,he))}</mark>${esc(txt.slice(he,to))}${e0<n.m.length?"…":""}</div></div>`});
+  };
+  units.forEach(u=>{
+    add(u,null,"عنوان الوحدة",u.title,5); add(u,null,"المقدمة",u.intro,2); add(u,null,"توجيه المؤطر",u.guide,2);
+    (u.axes||[]).forEach(a=>{ add(u,a,"عنوان المحور",a.title,4); add(u,a,"العناصر",a.elements,3); add(u,a,"الكفاءات",a.comp,3); add(u,a,"التقويم",a.eval,2); if(notes[a.id]) add(u,a,"ملاحظتي",notes[a.id],1); });
+  });
+  out.sort((x,y)=>y.w-x.w);
+  box.innerHTML = out.length ? `<div class="hint" style="margin-bottom:8px">${out.length} نتيجة</div>`+out.slice(0,50).map(r=>r.html).join("") : '<div class="empty">لا توجد نتائج مطابقة</div>';
+}
+function gotoHit(unitId,axisId){
+  ["searchModal","progModal"].forEach(closeModal); selectUnit(unitId);
+  if(axisId) setTimeout(()=>{ const el=document.getElementById("ax_"+axisId); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),2000); } },80);
+  else scrollTo({top:0,behavior:"smooth"});
+}
+
+/* المتابعة والطباعة */
+function openProgress(){
+  const t=totalStat();
+  document.getElementById("progBody").innerHTML=`<div class="gp"><div class="gp-top"><span>الإنجاز الإجمالي</span><b>${t.p}% (${t.d}/${t.t} محور)</b></div><div class="bar"><i style="width:${t.p}%"></i></div></div>`+
+    units.map(u=>{ const s=unitStat(u); return `<div class="axis" style="padding:12px"><div class="gp-top"><b>${esc(u.title)}</b><span>${s.p}%</span></div><div class="bar"><i style="width:${s.p}%"></i></div><div class="chips">${(u.axes||[]).map(a=>`<span class="chip ${prog[a.id]?"on":""}" onclick="gotoHit('${u.id}','${a.id}')">${esc((a.num||"")+" "+a.title)}</span>`).join("")}</div></div>`; }).join("");
+  document.getElementById("progModal").classList.add("open");
+}
+function resetProgress(){ if(!confirm("تصفير كل علامات المراجعة؟ (الملاحظات تبقى)")) return; prog={}; saveLocal(); renderUnits(); renderContent(); openProgress(); }
+function printHTML(h){ const w=window.open("","_blank"); if(!w){ toast("⚠️ اسمح بالنوافذ المنبثقة للطباعة"); return; } w.document.write(h); w.document.close(); setTimeout(()=>{ w.focus(); w.print(); },400); }
+function notesHTML(u){ const r=(u.axes||[]).filter(a=>notes[a.id]); return r.length?"<h3>ملاحظاتي</h3>"+r.map(a=>`<div class="box"><b>${esc(a.title)}:</b><br>${esc(notes[a.id]).replace(/\n/g,"<br>")}</div>`).join(""):""; }
+function printUnit(id){ const u=units.find(x=>x.id===id); if(u) printHTML(buildSummaryHTML([u],true)); }
+function printProgress(){
+  const t=totalStat();
+  let h=`<html dir="rtl"><head><meta charset="utf-8"><title>بطاقة المتابعة</title><style>body{font-family:"Segoe UI",Tahoma,sans-serif;padding:30px;line-height:1.9;color:#1c2b24}h1{color:#0b5d3b;border-bottom:3px solid #c9a227}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}td,th{border:1px solid #ccc;padding:6px;text-align:right}th{background:#e8f3ee}.c{text-align:center;color:#0b5d3b}</style></head><body><div class="c"><b>الجمهورية الجزائرية الديمقراطية الشعبية</b><br>وزارة التربية الوطنية — المفتشية العامة — المقاطعة الثانية، قسنطينة</div><h1>بطاقة متابعة التكوين</h1><p><b>المتكوّن:</b> ${esc(currentUser.firstName)} ${esc(currentUser.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")} | <b>الإنجاز الإجمالي:</b> ${t.p}% (${t.d}/${t.t} محور)</p>`;
+  units.forEach(u=>{ const s=unitStat(u); h+=`<h3>${esc(u.title)} — ${s.p}%</h3><table><tr><th>المحور</th><th>المدة</th><th>الحالة</th></tr>${(u.axes||[]).map(a=>`<tr><td>${esc((a.num||"")+" "+a.title)}</td><td>${esc(a.dur||"")}</td><td>${prog[a.id]?"✔ تمّت المراجعة":"☐ قيد الدراسة"}</td></tr>`).join("")}</table>`; });
+  h+='<p style="font-size:11px;color:#666">بطاقة تعبّر عن المتابعة الذاتية للمتكوّن، وليست وثيقة رسمية.</p></body></html>';
+  printHTML(h);
+}
+
+/* أدوات المدير */
+async function moveAxis(unitId,axisId,d){
+  const u=units.find(x=>x.id===unitId), i=u.axes.findIndex(a=>a.id===axisId), j=i+d;
+  if(j<0||j>=u.axes.length) return;
+  [u.axes[i],u.axes[j]]=[u.axes[j],u.axes[i]];
+  try{ await api("/api/units/"+unitId,"PUT",{axes:u.axes}); renderUnits(); renderContent(); }catch(e){ toast("⚠️ "+e.message); await loadUnits(); }
+}
+async function showStats(){
+  try{
+    const [us,is]=await Promise.all([api("/api/users"),api("/api/issues")]);
+    let ax=0,at=0,sz=0; units.forEach(u=>(u.axes||[]).forEach(a=>{ ax++; (a.atts||[]).forEach(t=>{ at++; sz+=(t.data||"").length*.75; }); }));
+    const mb=sz/1048576, pend=is.filter(i=>!i.reply).length;
+    const C=[["👥",us.length,"مستخدماً"],["✅",us.filter(u=>u.verified).length,"حساباً مفعّلاً"],["🎓",us.filter(u=>u.role!=="admin").length,"متكوّناً"],["📥",pend,"انشغالاً بلا ردّ"],["📚",units.length+" / "+ax,"وحدات / محاور"],["📎",at+" ("+mb.toFixed(1)+" MB)","مرفقات"]];
+    const recent=[...us].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+    document.getElementById("statsBody").innerHTML=
+      (mb>15?'<div class="warn">⚠️ حجم المرفقات كبير؛ كل حفظ للوحدة يعيد إرسالها كلها. اضغط الصور والفيديو أو استعمل روابط خارجية.</div>':"")+
+      (us.some(u=>!u.verified)?`<div class="warn">يوجد ${us.filter(u=>!u.verified).length} حساب غير مفعّل بعد.</div>`:"")+
+      '<div class="stats">'+C.map(c=>`<div class="stat"><span>${c[0]}</span><b>${c[1]}</b><span>${c[2]}</span></div>`).join("")+"</div>"+
+      '<h3>آخر المسجّلين</h3>'+recent.map(u=>`<div class="sr" style="cursor:default"><div class="sr-h">${esc(u.firstName)} ${esc(u.lastName)} <span class="${u.verified?"verified-badge":"unverified-badge"}">${u.verified?"مفعّل":"غير مفعّل"}</span></div><div class="sr-s">${esc(u.email)} — ${new Date(u.createdAt).toLocaleDateString("ar-DZ")}</div></div>`).join("");
+    document.getElementById("statsModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function importJSON(){
+  const i=document.createElement("input"); i.type="file"; i.accept=".json,application/json";
+  i.onchange=async()=>{
+    try{
+      const d=JSON.parse(await i.files[0].text()), L=Array.isArray(d)?d:d.units;
+      if(!Array.isArray(L)||!L.length) throw new Error("ملف غير صالح");
+      if(!confirm(`سيتم إضافة ${L.length} وحدة كنسخ جديدة دون حذف الموجود. متابعة؟`)) return;
+      for(const u of L){ const {id,...rest}=u; await api("/api/units","POST",rest); }
+      await loadUnits(); toast("📤 تمّ الاستيراد");
+    }catch(e){ toast("⚠️ "+e.message); }
+  };
+  i.click();
+}
+
+/* تجربة الاستعمال: لوحة المفاتيح، لصق الرمز، منع النقر المزدوج */
+document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""));
+  if(e.key==="Escape"){ const o=[...document.querySelectorAll(".modal-back.open")].pop(); if(o) o.classList.remove("open"); return; }
+  if(e.key==="Enter"&&!e.shiftKey&&e.target.tagName==="INPUT"){
+    const id=(e.target.closest("#loginForm,#regForm,#forgotForm,#resetForm,#otpBox")||{}).id;
+    const f={loginForm:doLogin,regForm:doRegister,forgotForm:sendForgot,resetForm:doReset,otpBox:verifyOTP}[id]; if(f){ e.preventDefault(); f(); return; }
+  }
+  if((e.ctrlKey&&e.key.toLowerCase()==="k")||(!typing&&e.key==="/")){ if(currentUser){ e.preventDefault(); openSearch(); } return; }
+  if(document.getElementById("presModal").classList.contains("open")&&!typing){
+    if(e.key==="ArrowLeft") nextSlide(); if(e.key==="ArrowRight") prevSlide();
+  }
+});
+document.getElementById("otpBox").addEventListener("paste",e=>{
+  const t=((e.clipboardData||window.clipboardData).getData("text")||"").replace(/\D/g,"").slice(0,6); if(!t) return;
+  e.preventDefault(); document.querySelectorAll("#otpBox input").forEach((i,k)=>i.value=t[k]||"");
+});
+document.addEventListener("click",e=>{ const b=e.target.closest(".btn-block"); if(b&&!b.disabled) setTimeout(()=>{ b.disabled=true; setTimeout(()=>b.disabled=false,1500); },0); });
+
+function downloadAtt(unitId,axisId,i){
+  const a=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i];
+  const l=document.createElement("a"); l.href=a.data; l.download=a.name; document.body.appendChild(l); l.click(); l.remove();
+}
+function downloadUnitDoc(id){
+  const u=units.find(x=>x.id===id); if(!u) return;
+  const l=document.createElement("a");
+  l.href=URL.createObjectURL(new Blob([buildSummaryHTML([u],true)],{type:"application/msword"}));
+  l.download="ملخص_"+u.title.replace(/[\\/:*?"<>|]/g,"_")+".doc"; l.click(); toast("⬇ تمّ تحميل ملخص الوحدة");
+}
 </script>
 </body>
 </html>
