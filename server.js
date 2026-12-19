@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -6,9 +6,18 @@ const jwt = require("jsonwebtoken");
 const cors = require("cors");
 const { createClient } = require("@supabase/supabase-js");
 
+process.on("unhandledRejection", e => console.error("unhandledRejection:", e && e.message));
+const crypto = require("crypto");
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-me";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET === "dev-secret-change-me") {
+  console.error("❌ JWT_SECRET manquant. Ajoutez une valeur aléatoire longue dans .env / Render.");
+  process.exit(1);
+}
+if (JWT_SECRET.length < 32) console.warn("⚠️ JWT_SECRET trop court (32 caractères minimum conseillés)");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const MAIL_FROM = process.env.MAIL_FROM || "onboarding@resend.dev";
 const APP_NAME = " منصة التّكوين التّحضيري والمتخصص";
@@ -18,9 +27,19 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_KEY
 );
 
-app.use(cors());
+app.use(cors(process.env.APP_ORIGIN ? { origin: process.env.APP_ORIGIN.split(",") } : {}));
+app.use((req, res, next) => {
+  res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "same-origin" });
+  next();
+});
+app.use("/api/auth", express.json({ limit: "50kb" }));
+app.use("/api/issues", express.json({ limit: "100kb" }));
 app.use(express.json({ limit: "25mb" }));
-const rateLimit = require("express-rate-limit");
+app.use("/api/auth", (req, res, next) => {
+  for (const k in (req.body || {})) if (typeof req.body[k] !== "string") return res.status(400).json({ error: "طلب غير صالح" });
+  next();
+});
+const { rateLimit } = require("express-rate-limit");
 app.use(
   ["/api/auth/login", "/api/auth/verify-otp", "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/register", "/api/auth/confirm-email-change"],
   rateLimit({ windowMs: 15 * 60 * 1000, max: 30, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false,
@@ -46,7 +65,7 @@ async function sendEmail(to, subject, html) {
   return { ok: true, id: data.id };
 }
 
-function genOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function genOTP() { return String(crypto.randomInt(100000, 1000000)); }
 
 async function saveOTP(email, code, purpose, extra = {}) {
   await supabase.from("otps").upsert({
@@ -108,7 +127,7 @@ app.post("/api/auth/register", async (req, res) => {
     } else {
       await supabase.from("users").insert({
         id: "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        email: email.trim(), first_name: firstName.trim(),
+        email: email.trim().toLowerCase(), first_name: firstName.trim(),
         last_name: lastName.trim(), password: bcrypt.hashSync(password, 10),
         role: "user", verified: false
       });
@@ -119,7 +138,7 @@ app.post("/api/auth/register", async (req, res) => {
 
     const html = `<div dir="rtl" style="font-family:Tahoma;padding:24px">
       <h2 style="color:#0b5d3b">منصة التكوين المتخصص</h2>
-      <p>مرحباً ${firstName} ${lastName}، رمز تفعيل حسابك:</p>
+      <p>مرحباً ${esc(firstName)} ${esc(lastName)}، رمز تفعيل حسابك:</p>
       <div style="font-size:32px;font-weight:800;letter-spacing:8px;color:#0b5d3b">${code}</div>
       <p style="color:#666">صالح لمدة 10 دقائق.</p></div>`;
     try {
