@@ -45,9 +45,10 @@ app.use(
   rateLimit({ windowMs: 15 * 60 * 1000, max: 30, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false,
     message: { error: "محاولات كثيرة، أعد المحاولة بعد 15 دقيقة" } })
 );
-["data.js", "logo.png"].forEach(f =>
+["data.js", "logo.png", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"].forEach(f =>
   app.get("/" + f, (req, res, next) =>
-    res.sendFile(path.join(__dirname, f), err => { if (err && !res.headersSent) next(); })));
+    res.sendFile(path.join(__dirname, f), f === "sw.js" ? { headers: { "Cache-Control": "no-cache" } } : {},
+      err => { if (err && !res.headersSent) next(); })));
 
 /* ============ إرسال البريد ============ */
 async function sendEmail(to, subject, html) {

@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>منصة التّكوين التّحضيري والمتخصص — وزارة التربية الوطنية</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b5d3b">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="التكوين">
 <style>
   :root{
     --green:#0b5d3b; --green-d:#073d27; --green-l:#e8f3ee;
@@ -195,6 +202,15 @@
   .notice{background:#fdf6e0;border-bottom:1px solid #eadfae;color:#7a6314;font-size:12.5px;text-align:center;padding:7px 14px;line-height:1.7}
   .notice-box{background:#fdf6e0;border:1px solid #eadfae;color:#7a6314;border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.8;margin-bottom:14px;text-align:center}
   body.dark .notice,body.dark .notice-box{background:#2a2614;color:#ecd98a;border-color:#4a4220}
+
+  /* إصلاح الوضع الليلي */
+  body.dark{background:#0b1410}
+  body.dark [style*="--green-d"]{color:#a8e0c4!important}
+  body.dark input,body.dark textarea,body.dark select{background:#1d2a22;color:var(--ink);border-color:var(--border)}
+  body.dark .auth-wrap,body.dark .tab-mini button:not(.active),body.dark .issue-card,body.dark .att-item{background:var(--card);color:var(--ink)}
+  body.dark .axis-body,body.dark .intro-box,body.dark .guide-box h4{color:var(--ink)}
+  body.dark .guide-box h4{color:#ecd98a}
+  #installBtn{background:#c9a227!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -218,6 +234,7 @@
   </div>
   <div class="user-chip hidden" id="userChip">
     <span id="userName"></span>
+    <button id="installBtn" style="display:none" onclick="installApp()">📲 تثبيت التطبيق</button>
     <button onclick="toggleTheme()" title="الوضع الليلي">🌓</button><button onclick="fontStep(-1)" title="تصغير الخط">أ-</button><button onclick="fontStep(1)" title="تكبير الخط">أ+</button>
     <button class="gold" onclick="openProfileModal()">⚙️ حسابي</button>
     <button onclick="logout()">خروج</button>
@@ -1419,6 +1436,14 @@ function downloadUnitDoc(id){
   l.href=URL.createObjectURL(new Blob([buildSummaryHTML([u],true)],{type:"application/msword"}));
   l.download="ملخص_"+u.title.replace(/[\\/:*?"<>|]/g,"_")+".doc"; l.click(); toast("⬇ تمّ تحميل ملخص الوحدة");
 }
+</script>
+<script>
+/* تطبيق الهاتف (PWA) */
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+let _ip=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); _ip=e; document.getElementById("installBtn").style.display=""; });
+function installApp(){ if(!_ip) return; _ip.prompt(); _ip.userChoice.finally(()=>{ _ip=null; document.getElementById("installBtn").style.display="none"; }); }
+addEventListener("appinstalled",()=>{ document.getElementById("installBtn").style.display="none"; });
 </script>
 </body>
 </html>
