@@ -20,6 +20,8 @@ if (JWT_SECRET.length < 32) console.warn("⚠️ JWT_SECRET trop court (32 carac
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const MAIL_FROM = process.env.MAIL_FROM || "onboarding@resend.dev";
+// الافتراضي: يوافق المدير على كل حساب جديد. ضع EMAIL_VERIFICATION=on لتفعيل رموز البريد (يتطلب نطاقاً موثّقاً في Resend)
+const EMAIL_VERIFY = process.env.EMAIL_VERIFICATION === "on";
 const APP_NAME = " منصة التّكوين التّحضيري والمتخصص";
 
 const supabase = createClient(
@@ -34,6 +36,7 @@ app.use((req, res, next) => {
 });
 app.use("/api/auth", express.json({ limit: "50kb" }));
 app.use("/api/issues", express.json({ limit: "100kb" }));
+app.use("/api/board", express.json({ limit: "300kb" }));
 app.use(express.json({ limit: "25mb" }));
 app.use("/api/auth", (req, res, next) => {
   for (const k in (req.body || {})) if (typeof req.body[k] !== "string") return res.status(400).json({ error: "طلب غير صالح" });
@@ -134,6 +137,8 @@ app.post("/api/auth/register", async (req, res) => {
       });
     }
 
+    if (!EMAIL_VERIFY) return res.json({ pending: true, message: "تم إنشاء حسابك، وسيُفعَّل بعد موافقة المشرف." });
+
     const code = genOTP();
     await saveOTP(email, code, "register");
 
@@ -196,7 +201,9 @@ app.post("/api/auth/login", async (req, res) => {
   if (!user || !bcrypt.compareSync(password || "", user.password))
     return res.status(401).json({ error: "بيانات الدخول خاطئة" });
   if (!user.verified)
-    return res.status(403).json({ error: "الحساب غير مفعّل — أكمل التفعيل", needsVerify: true });
+    return EMAIL_VERIFY
+      ? res.status(403).json({ error: "الحساب غير مفعّل — أكمل التفعيل", needsVerify: true })
+      : res.status(403).json({ error: "حسابك بانتظار موافقة المشرف", pending: true });
   const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "30d" });
   res.json({ token, user: { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, role: user.role } });
 });
@@ -252,6 +259,8 @@ app.post("/api/auth/confirm-email-change", auth, async (req, res) => {
 });
 
 app.post("/api/auth/forgot-password", async (req, res) => {
+  if (!EMAIL_VERIFY && String(req.body.email || "").trim().toLowerCase() !== String(process.env.ADMIN_EMAIL || "").trim().toLowerCase())
+    return res.status(400).json({ error: "تواصل مع المشرف لإعادة تعيين كلمة مرورك" });
   try {
     const { email } = req.body;
     const { data: user } = await supabase.from("users").select("*").eq("email", email.toLowerCase()).single();
@@ -319,9 +328,14 @@ app.put("/api/users/:id", auth, adminOnly, async (req, res) => {
   if (req.body.firstName) updates.first_name = req.body.firstName.trim();
   if (req.body.lastName) updates.last_name = req.body.lastName.trim();
   if (req.body.role && ["admin", "user"].includes(req.body.role)) updates.role = req.body.role;
+  if (typeof req.body.verified === "boolean" && req.params.id !== "u_admin") updates.verified = req.body.verified;
+  if (typeof req.body.newPassword === "string") {
+    if (req.body.newPassword.length < 6) return res.status(400).json({ error: "كلمة المرور 6 أحرف على الأقل" });
+    updates.password = bcrypt.hashSync(req.body.newPassword, 10);
+  }
   await supabase.from("users").update(updates).eq("id", req.params.id);
   const { data: user } = await supabase.from("users").select("*").eq("id", req.params.id).single();
-  res.json({ id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, role: user.role });
+  res.json({ id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, role: user.role, verified: user.verified });
 });
 
 app.delete("/api/users/:id", auth, adminOnly, async (req, res) => {
@@ -361,6 +375,26 @@ app.put("/api/issues/:id", auth, adminOnly, async (req, res) => {
 });
 
 /* ============ تقديم الواجهة ============ */
+/* ============ لوحة الإعلانات (تنبيهات، جدول التوقيت، رزنامة الامتحانات) ============ */
+app.get("/api/board", auth, async (req, res) => {
+  const { data } = await supabase.from("board").select("data").eq("id", "main").single();
+  res.json({ notices: [], schedule: [], exams: [], ...((data && data.data) || {}) });
+});
+app.put("/api/board", auth, adminOnly, async (req, res) => {
+  const clean = v => Array.isArray(v) ? v.filter(o => o && typeof o === "object").slice(0, 300).map(o => {
+    const r = {};
+    for (const k of Object.keys(o).slice(0, 12)) {
+      if (typeof o[k] === "string") r[k.slice(0, 20)] = o[k].slice(0, 2000);
+      else if (typeof o[k] === "boolean") r[k.slice(0, 20)] = o[k];
+    }
+    return r;
+  }) : [];
+  const d = { notices: clean(req.body.notices), schedule: clean(req.body.schedule), exams: clean(req.body.exams) };
+  const { error } = await supabase.from("board").upsert({ id: "main", data: d });
+  if (error) return res.status(500).json({ error: "تعذّر الحفظ — تأكد من إنشاء جدول board في Supabase" });
+  res.json(d);
+});
+
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });

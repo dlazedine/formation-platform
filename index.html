@@ -211,6 +211,19 @@
   body.dark .axis-body,body.dark .intro-box,body.dark .guide-box h4{color:var(--ink)}
   body.dark .guide-box h4{color:#ecd98a}
   #installBtn{background:#c9a227!important;color:#fff!important}
+
+  /* لوحة الإعلانات */
+  .bd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .bd-tab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-family:inherit;font-weight:700;color:var(--green-d)}
+  .bd-tab.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .bd-card{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:9px;background:var(--card)}
+  .bd-urgent{border-color:#c0392b;background:#fdecea}
+  .bd-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bd-h small{color:var(--muted)}
+  .bd-t{margin-top:6px;line-height:1.9;font-size:13.5px}
+  .bd-day{font-weight:800;color:var(--green-d);margin:12px 0 6px}.bd-day.today{color:#b8860b}
+  .bd-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--card);font-size:13px}
+  .bd-row b{min-width:110px}.bd-left{font-weight:800;color:#b8860b}.bd-past{opacity:.55}
+  body.dark .bd-urgent{background:#3a1a17}body.dark .bd-tab:not(.on){color:#a8e0c4}
 </style>
 </head>
 <body>
@@ -327,6 +340,7 @@
     <button class="btn btn-gold" onclick="openIssueModal()">📝 طرح انشغال</button>
     <button class="btn btn-ghost admin-only" onclick="showIssues()">📥 الانشغالات</button>
     <button class="btn btn-primary" onclick="openSearch()" title="Ctrl+K">🔍 بحث</button>
+    <button class="btn btn-gold" onclick="openBoard()">📢 الإعلانات <span id="boardBadge"></span></button>
     <button class="btn btn-ghost" onclick="openProgress()">📈 تقدّمي</button>
     <button class="btn btn-ghost admin-only" onclick="showStats()">📊 إحصائيات</button>
     <button class="btn btn-ghost admin-only" onclick="importJSON()">📤 استيراد JSON</button>
@@ -521,6 +535,10 @@
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('statsModal')">إغلاق</button></div>
 </div></div>
 
+<div class="modal-back" id="boardModal"><div class="modal" style="width:min(860px,100%)">
+  <h3>📢 لوحة الإعلانات</h3><div id="boardBody" style="max-height:68vh;overflow:auto"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('boardModal')">إغلاق</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
@@ -633,6 +651,7 @@ async function doRegister(){
       email: document.getElementById("rEmail").value,
       password: document.getElementById("rPass").value
     });
+    if (r.pending) { alert("✅ " + r.message + "\nسيُبلغك المشرف بعد التفعيل، ثم تدخل بالبريد وكلمة المرور التي اخترتها."); location.reload(); return; }
     showOTP(document.getElementById("rEmail").value, "register", r.devCode);
     toast("📧 تم إرسال رمز التفعيل");
   }catch(e){ toast("⚠️ " + e.message); }
@@ -1098,6 +1117,8 @@ async function showUsers(){
         <td style="padding:8px;border:1px solid var(--border)"><span class="${u.verified?"verified-badge":"unverified-badge"}">${u.verified?"مفعّل":"غير مفعّل"}</span></td>
         <td style="padding:8px;border:1px solid var(--border)">${new Date(u.createdAt).toLocaleDateString("ar-DZ")}</td>
         <td style="padding:8px;border:1px solid var(--border);white-space:nowrap">
+          ${u.id!=="u_admin"?(u.verified?`<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="setVerified('${u.id}',false)" title="إيقاف الحساب">⏸</button>`:`<button class="btn btn-gold" style="padding:3px 8px;font-size:11px" onclick="setVerified('${u.id}',true)">✔ تفعيل</button>`):""}
+          ${u.id!=="u_admin"?`<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="resetUserPass('${u.id}')" title="كلمة مرور مؤقتة">🔑</button>`:""}
           <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="openEditUser('${u.id}')">✏️</button>
           ${u.id!=="u_admin"?`<button class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="deleteUser('${u.id}')">🗑</button>`:""}
         </td>
@@ -1444,6 +1465,113 @@ let _ip=null;
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); _ip=e; document.getElementById("installBtn").style.display=""; });
 function installApp(){ if(!_ip) return; _ip.prompt(); _ip.userChoice.finally(()=>{ _ip=null; document.getElementById("installBtn").style.display="none"; }); }
 addEventListener("appinstalled",()=>{ document.getElementById("installBtn").style.display="none"; });
+</script>
+<script>
+/* موافقة المدير على الحسابات */
+async function setVerified(id,v){
+  try{ await api("/api/users/"+id,"PUT",{verified:v}); toast(v?"✅ تمّ تفعيل الحساب":"⏸ تمّ إيقاف الحساب"); await showUsers(); refreshPending(); }
+  catch(e){ toast("⚠️ "+e.message); }
+}
+async function resetUserPass(id){
+  const p=prompt("كلمة مرور مؤقتة لهذا المستخدم (6 أحرف على الأقل). أبلغه بها ليغيّرها من «حسابي»:");
+  if(!p) return;
+  try{ await api("/api/users/"+id,"PUT",{newPassword:p}); toast("🔑 تمّ تعيين كلمة المرور المؤقتة"); }
+  catch(e){ toast("⚠️ "+e.message); }
+}
+async function refreshPending(){
+  if(!currentUser||currentUser.role!=="admin") return;
+  try{
+    const n=(await api("/api/users")).filter(u=>!u.verified).length, b=document.querySelector('[onclick="showUsers()"]');
+    if(b){ b.dataset.base=b.dataset.base||b.innerHTML; b.innerHTML=b.dataset.base+(n?' <span class="unverified-badge">'+n+' بانتظار</span>':""); }
+  }catch{}
+}
+const _al3=afterLogin; afterLogin=async function(){ await _al3(); refreshPending(); };
+</script>
+<script>
+/* نافذة الإعلانات: تنبيهات + جدول التوقيت + رزنامة الامتحانات */
+let board={notices:[],schedule:[],exams:[]}, bTab="notices", bEdit=null, bPast=false;
+const BF={
+  notices:[["title","العنوان","text"],["text","النص","textarea"],["date","التاريخ","date"],["until","ينتهي في (اختياري)","date"],["urgent","تنبيه عاجل (يظهر فور دخول المتكوّن)","check"]],
+  schedule:[["date","اليوم","date"],["from","من","time"],["to","إلى","time"],["title","النشاط / الوحدة","text"],["place","المكان","text"],["who","المؤطّر","text"]],
+  exams:[["date","التاريخ","date"],["time","الساعة","time"],["subject","المادة / الاختبار","text"],["place","المكان","text"],["note","ملاحظات","text"]]
+};
+const todayISO=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
+const bq=s=>esc(s||"").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const bDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
+const bLeft=d=>{const n=Math.round((new Date(d+"T00:00:00")-new Date(todayISO()+"T00:00:00"))/864e5);return n<0?"انتهى":n===0?"اليوم":n===1?"غدًا":"بعد "+n+" أيام";};
+const bAdm=(i,a)=>a?`<span class="bd-adm"><button class="btn btn-ghost sm" onclick="bEditItem(${i})">✏️</button> <button class="btn btn-red sm" onclick="bDel(${i})">🗑</button></span>`:"";
+const bSeenKey=()=>"fp_bseen_"+(currentUser?currentUser.id:"x");
+const bActive=()=>board.notices.filter(x=>!x.until||x.until>=todayISO());
+const bUnseen=()=>{const s=LS(bSeenKey(),[]);return bActive().filter(x=>!s.includes(x.id));};
+function bBadge(){const n=bUnseen().length,e=document.getElementById("boardBadge");if(e)e.innerHTML=n?'<span class="unverified-badge">'+n+'</span>':"";}
+function bMarkSeen(){try{localStorage.setItem(bSeenKey(),JSON.stringify(bActive().map(x=>x.id)));}catch{} bBadge();}
+
+function bNotices(a){
+  const t=todayISO(), L=board.notices.map((x,i)=>({x,i})).filter(({x})=>a||!x.until||x.until>=t).sort((p,q)=>(q.x.date||"").localeCompare(p.x.date||""));
+  if(!L.length) return '<div class="empty">لا توجد تنبيهات حالياً</div>';
+  return L.map(({x,i})=>`<div class="bd-card ${x.urgent?"bd-urgent":""}"><div class="bd-h"><b>${x.urgent?"🔴 ":"📌 "}${esc(x.title||"")}</b><small>${bDate(x.date)}${x.until&&x.until<t?" — منتهٍ":""}</small>${bAdm(i,a)}</div>${x.text?`<div class="bd-t">${esc(x.text).replace(/\n/g,"<br>")}</div>`:""}</div>`).join("");
+}
+function bSchedule(a){
+  const t=todayISO(), L=board.schedule.map((x,i)=>({x,i})).filter(({x})=>bPast||x.date>=t).sort((p,q)=>((p.x.date||"")+(p.x.from||"")).localeCompare((q.x.date||"")+(q.x.from||"")));
+  if(!L.length) return '<div class="empty">لا توجد حصص قادمة</div>';
+  let out="",last="";
+  L.forEach(({x,i})=>{
+    if(x.date!==last){ last=x.date; out+=`<div class="bd-day ${x.date===t?"today":""}">${bDate(x.date)}${x.date===t?" — اليوم":""}</div>`; }
+    out+=`<div class="bd-row ${x.date<t?"bd-past":""}"><b>${esc((x.from||"")+(x.to?" - "+x.to:""))}</b><span>${esc(x.title||"")}</span>${x.place?`<span>📍 ${esc(x.place)}</span>`:""}${x.who?`<span>👤 ${esc(x.who)}</span>`:""}${bAdm(i,a)}</div>`;
+  });
+  return out;
+}
+function bExams(a){
+  const t=todayISO(), L=board.exams.map((x,i)=>({x,i})).filter(({x})=>bPast||x.date>=t).sort((p,q)=>((p.x.date||"")+(p.x.time||"")).localeCompare((q.x.date||"")+(q.x.time||"")));
+  if(!L.length) return '<div class="empty">لا توجد اختبارات قادمة</div>';
+  return L.map(({x,i})=>`<div class="bd-card ${x.date<t?"bd-past":""}"><div class="bd-h"><b>📝 ${esc(x.subject||"")}</b><span class="bd-left">${bLeft(x.date)}</span>${bAdm(i,a)}</div><div class="bd-t">${bDate(x.date)}${x.time?" — الساعة "+esc(x.time):""}${x.place?" — 📍 "+esc(x.place):""}${x.note?"<br>"+esc(x.note):""}</div></div>`).join("");
+}
+function bForm(){
+  const it=bEdit>=0?board[bTab][bEdit]:{};
+  return '<div class="bd-card" style="border-color:var(--gold)">'+BF[bTab].map(([k,l,t])=>{
+    const v=it[k]||"";
+    if(t==="textarea") return `<span class="lbl">${l}</span><textarea id="bf_${k}" class="note">${esc(v)}</textarea>`;
+    if(t==="check") return `<label class="lbl"><input type="checkbox" id="bf_${k}" ${it[k]?"checked":""}> ${l}</label>`;
+    return `<span class="lbl">${l}</span><input id="bf_${k}" type="${t}" value="${bq(v)}" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;margin:4px 0 8px">`;
+  }).join("")+'<div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-primary" onclick="bSave()">💾 حفظ</button><button class="btn" onclick="bEdit=null;renderBoard()">إلغاء</button></div></div>';
+}
+function renderBoard(){
+  const a=!!currentUser&&currentUser.role==="admin", T=[["notices","📢 التنبيهات"],["schedule","🗓 جدول التوقيت"],["exams","📝 رزنامة الامتحانات"]];
+  let h='<div class="bd-tabs">'+T.map(([k,l])=>`<button class="bd-tab ${bTab===k?"on":""}" onclick="bTabGo('${k}')">${l}</button>`).join("")+"</div>";
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+(a?'<button class="btn btn-gold sm" onclick="bEdit=-1;renderBoard()">➕ إضافة</button>':"")+(bTab!=="notices"?`<button class="btn btn-ghost sm" onclick="bPast=!bPast;renderBoard()">${bPast?"إخفاء المنتهي":"إظهار المنتهي"}</button>`:"")+'<button class="btn btn-ghost sm" onclick="printBoard()">🖨 طباعة</button></div>';
+  if(a&&bEdit!==null) h+=bForm();
+  h+=bTab==="notices"?bNotices(a):bTab==="schedule"?bSchedule(a):bExams(a);
+  document.getElementById("boardBody").innerHTML=h;
+}
+function bTabGo(k){ bTab=k; bEdit=null; renderBoard(); if(k==="notices") bMarkSeen(); }
+function bEditItem(i){ bEdit=i; renderBoard(); }
+async function openBoard(){
+  document.getElementById("boardModal").classList.add("open"); renderBoard(); if(bTab==="notices") bMarkSeen();
+  try{ board=await api("/api/board"); if(bEdit===null){ renderBoard(); if(bTab==="notices") bMarkSeen(); } }catch{}
+}
+async function bPut(next){ try{ board=await api("/api/board","PUT",next); toast("✅ تمّ الحفظ"); return true; }catch(e){ toast("⚠️ "+e.message); return false; } }
+async function bSave(){
+  const it={}; BF[bTab].forEach(([k,l,t])=>{ const el=document.getElementById("bf_"+k); it[k]=t==="check"?el.checked:el.value.trim(); });
+  if(!(bTab==="exams"?it.subject:it.title)||(bTab!=="notices"&&!it.date)){ toast("⚠️ أكمل الحقول المطلوبة (العنوان والتاريخ)"); return; }
+  if(bTab==="notices"&&!it.date) it.date=todayISO();
+  const old=bEdit>=0?board[bTab][bEdit]:null; it.id=old?old.id:Date.now().toString(36);
+  const next=JSON.parse(JSON.stringify(board)); if(old) next[bTab][bEdit]=it; else next[bTab].push(it);
+  if(await bPut(next)){ bEdit=null; renderBoard(); }
+}
+async function bDel(i){
+  if(!confirm("حذف هذا العنصر؟")) return;
+  const next=JSON.parse(JSON.stringify(board)); next[bTab].splice(i,1);
+  if(await bPut(next)) renderBoard();
+}
+function printBoard(){
+  const w={notices:"التنبيهات",schedule:"جدول التوقيت",exams:"رزنامة الامتحانات"}[bTab]; bEdit=null; renderBoard();
+  printHTML(`<html dir="rtl"><head><meta charset="utf-8"><title>${w}</title><style>body{font-family:Tahoma,sans-serif;padding:28px;line-height:1.9}h1{color:#0b5d3b;border-bottom:3px solid #c9a227}.bd-card,.bd-row{border:1px solid #ccc;border-radius:8px;padding:6px 12px;margin:6px 0}.bd-row{display:flex;gap:14px}.bd-h{display:flex;justify-content:space-between;gap:10px}.btn,.bd-adm,.bd-tabs{display:none}small{color:#666}.bd-day{font-weight:800;color:#0b5d3b;margin-top:14px}</style></head><body><h1>${w}</h1>${document.getElementById("boardBody").innerHTML}<p style="font-size:11px;color:#666;margin-top:24px">منصة تربوية داعمة، لا تقوم مقام وثيقة رسمية للوزارة.</p></body></html>`);
+}
+const _al4=afterLogin; afterLogin=async function(){
+  await _al4();
+  try{ board=await api("/api/board"); }catch{}
+  bBadge(); if(bUnseen().some(x=>x.urgent)) openBoard();
+};
 </script>
 </body>
 </html>
