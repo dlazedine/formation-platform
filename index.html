@@ -11,14 +11,227 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="التكوين">
-<link rel="stylesheet" href="/css/style.css">
+<style>
+  :root{
+    --green:#0b5d3b; --green-d:#073d27; --green-l:#e8f3ee;
+    --gold:#c9a227; --red:#9b1c1c;
+    --bg:#f4f7f5; --card:#fff; --ink:#1c2b24; --muted:#5f7268;
+    --border:#d7e2dc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;
+    background:radial-gradient(circle at 90% 10%,#dcebe3 0,transparent 45%),
+      radial-gradient(circle at 10% 90%,#e9f0e4 0,transparent 45%),var(--bg);
+    color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{background:linear-gradient(135deg,var(--green-d),var(--green) 60%,#0e7a4e);
+    color:#fff;padding:16px 22px;box-shadow:0 4px 18px rgba(7,61,39,.25);
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .seal{width:56px;height:56px;display:grid;place-items:center;background:#fff;border-radius:50%;
+    border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(255,255,255,.18);flex-shrink:0}
+  .seal svg{width:50px;height:50px}
+  header h1{margin:0;font-size:19px}
+  header p{margin:2px 0 0;font-size:12px;opacity:.85}
+  .user-chip{margin-inline-start:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+    padding:6px 12px;border-radius:20px;font-size:13px;flex-wrap:wrap}
+  .user-chip button{background:#fff;color:var(--green-d);border:0;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-weight:600}
+  .user-chip button.gold{background:var(--gold);color:#3a2f00}
+  .auth-wrap{max-width:460px;margin:36px auto;background:var(--card);border:1px solid var(--border);
+    border-radius:18px;padding:28px;box-shadow:0 12px 40px rgba(11,93,59,.12)}
+  .auth-wrap h2{margin:0 0 6px;color:var(--green-d);text-align:center}
+  .auth-wrap p.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+  .tabs{display:flex;background:var(--green-l);border-radius:10px;padding:4px;margin-bottom:18px}
+  .tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--green-d);font-size:13.5px}
+  .tabs button.active{background:var(--green);color:#fff}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--green-d);margin-bottom:4px}
+  .field input,.field textarea,.field select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;
+    font-family:inherit;font-size:13.5px;background:#fbfdfc}
+  .btn{font-family:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:#fff;
+    color:var(--ink);padding:8px 14px;font-size:13.5px;transition:.18s;font-weight:600}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,93,59,.14)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-gold{background:var(--gold);color:#3a2f00;border-color:var(--gold)}
+  .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn-ghost{background:var(--green-l);color:var(--green-d);border-color:#c5ded2}
+  .btn-block{width:100%;padding:11px;font-size:14.5px}
+  .btn-link{background:transparent;border:0;color:var(--green);font-weight:600;cursor:pointer;padding:4px;font-size:12.5px}
+  .btn-link:hover{text-decoration:underline;transform:none;box-shadow:none}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 22px;background:#fff;border-bottom:1px solid var(--border);
+    position:sticky;top:88px;z-index:45}
+  main{padding:22px;max-width:1280px;margin:auto;flex:1;width:100%}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .sidebar{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;height:fit-content}
+  .sidebar h3{margin:0 0 10px;font-size:15px;color:var(--green-d);display:flex;justify-content:space-between;align-items:center}
+  .unit-item{padding:11px 12px;border-radius:11px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);
+    background:#fbfdfc;transition:.15s}
+  .unit-item:hover{background:var(--green-l);border-color:#bcd9cc}
+  .unit-item.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .unit-item.active small{color:#d8f0e5}
+  .unit-item b{display:block;font-size:13.5px}
+  .unit-item small{font-size:11.5px;color:var(--muted)}
+  .content{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .unit-head{border-bottom:2px dashed var(--border);padding-bottom:14px;margin-bottom:16px}
+  .unit-head h2{margin:0 0 6px;color:var(--green-d);font-size:21px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .badge{background:var(--green-l);color:var(--green-d);border:1px solid #c5ded2;padding:3px 10px;
+    border-radius:20px;font-size:12px;font-weight:600}
+  .badge.gold{background:#fdf6e0;border-color:#eadfae;color:#7a6314}
+  .intro-box{background:linear-gradient(135deg,#f7fbf9,#eef7f2);border:1px solid #cfe4da;border-radius:12px;
+    padding:14px 16px;font-size:14px;line-height:1.9;white-space:pre-wrap;margin-bottom:16px}
+  .guide-box{background:#fdf9ee;border:1px solid #ecdfb4;border-radius:12px;padding:14px 16px;
+    font-size:13.5px;line-height:1.9;margin-bottom:16px}
+  .guide-box h4{margin:0 0 6px;color:#7a6314;font-size:14px}
+  .axis{border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fbfdfc}
+  .axis-head{display:flex;align-items:center;gap:10px;padding:12px 14px;
+    background:linear-gradient(90deg,#e8f3ee,#f6fbf8);border-bottom:1px solid var(--border)}
+  .axis-num{min-width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:13px}
+  .axis-head b{flex:1;font-size:15px;color:var(--green-d)}
+  .axis-body{padding:14px 16px;font-size:13.5px;line-height:1.85}
+  .axis-body .lbl{font-weight:700;color:var(--green);font-size:12.5px;display:block;margin-top:8px}
+  .axis-body .lbl:first-child{margin-top:0}
+  .comp-list{margin:4px 0;padding-inline-start:20px}
+  .comp-list li{margin-bottom:3px}
+  .attachments{margin-top:10px;border-top:1px dashed var(--border);padding-top:10px}
+  .att-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:#fff;
+    border:1px solid var(--border);margin-bottom:6px;font-size:12.5px}
+  .att-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att-item .kind{font-size:10.5px;background:var(--green-l);color:var(--green-d);padding:2px 7px;border-radius:12px;font-weight:700}
+  .modal-back{position:fixed;inset:0;background:rgba(6,30,20,.72);backdrop-filter:blur(4px);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-back.open{display:flex}
+  .modal{background:#fff;border-radius:18px;width:min(980px,100%);max-height:92vh;overflow:auto;padding:20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.4)}
+  .modal h3{margin:0 0 14px;color:var(--green-d)}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .panorama{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .pano-item{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+  .pano-item img,.pano-item video{width:100%;height:150px;object-fit:cover;background:#eee}
+  .pano-item .pano-name{padding:8px;font-size:12px;font-weight:600;color:var(--green-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pano-item .pano-kind{padding:0 8px 8px;font-size:10.5px;color:var(--muted)}
+  .slide-stage{background:linear-gradient(150deg,var(--green-d),var(--green));color:#fff;border-radius:16px;
+    padding:38px 42px;min-height:340px;display:flex;flex-direction:column;justify-content:center;line-height:2}
+  .slide-stage h2{margin:0 0 10px;font-size:26px;color:#fff}
+  .slide-stage h3{margin:0 0 12px;font-size:20px;color:#ffe9a8}
+  .slide-stage p,.slide-stage li{font-size:15.5px;white-space:pre-wrap}
+  .slide-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+  .slide-dots{display:flex;gap:5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#cfe4da}
+  .dot.active{background:var(--gold)}
+  .empty{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--green-d);color:#fff;padding:11px 18px;
+    border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .hidden{display:none!important}
+  footer{background:linear-gradient(135deg,var(--green-d),var(--green));color:#e8f3ee;padding:26px 22px;margin-top:30px}
+  .footer-grid{max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .footer-grid h4{margin:0 0 8px;color:#ffe9a8;font-size:14px}
+  .footer-grid p,.footer-grid li{font-size:12.5px;line-height:1.9;margin:2px 0}
+  .footer-grid ul{padding-inline-start:18px;margin:4px 0}
+  .footer-bottom{max-width:1280px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);
+    text-align:center;font-size:12px;opacity:.85}
+  .issue-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdfc}
+  .issue-card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .issue-card .subject{font-weight:700;color:var(--green-d)}
+  .issue-card .meta{font-size:11.5px;color:var(--muted)}
+  .issue-card .msg{margin:8px 0;font-size:13px;line-height:1.8;white-space:pre-wrap}
+  .issue-card .reply{background:var(--green-l);border-right:3px solid var(--green);padding:8px 12px;border-radius:8px;font-size:12.5px;margin-top:8px}
+  .status-pending{background:#fdf6e0;color:#7a6314;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
+  .status-answered{background:var(--green-l);color:var(--green-d);padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
+  .otp-box{display:flex;gap:8px;justify-content:center;direction:ltr;margin:14px 0}
+  .otp-box input{width:46px;height:54px;text-align:center;font-size:24px;font-weight:800;
+    border:2px solid var(--border);border-radius:10px;background:#fbfdfc;color:var(--green-d)}
+  .otp-box input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(11,93,59,.12)}
+  .dev-code{background:#fdf6e0;border:1px dashed #c9a227;border-radius:10px;padding:10px 14px;
+    text-align:center;font-size:13px;color:#7a6314;margin:10px 0}
+  .dev-code b{font-size:22px;letter-spacing:4px;color:#073d27}
+  .tab-mini{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tab-mini button{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:#fbfdfc;
+    font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer}
+  .tab-mini button.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .verified-badge{background:#e8f3ee;color:#0b5d3b;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+  .unverified-badge{background:#fdf6e0;color:#7a6314;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+
+  /* ===== إضافات v2 ===== */
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .toolbar{top:var(--hh,88px)}
+  @media(max-width:700px){.toolbar{position:static;flex-wrap:nowrap;overflow-x:auto}.toolbar .btn{white-space:nowrap}}
+  .axis-body,.intro-box,.guide-box,.att-item,.slide-stage p,.slide-stage li{font-size:calc(13.5px*var(--fs,1))}
+  .sm{padding:4px 10px!important;font-size:11.5px!important}
+  .bar{height:9px;border-radius:9px;background:#dbe8e1;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:9px;transition:width .4s}
+  .gp{background:var(--green-l);border:1px solid #c5ded2;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px}
+  .gp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--green-d)}
+  .up{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .up .bar{flex:1 1 180px;margin:0}.up small{color:var(--muted)}
+  .chk{border:1px solid #c5ded2;background:#fff;color:var(--green-d);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chk.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .axis.done{border-color:var(--green);box-shadow:0 0 0 2px rgba(11,93,59,.12)}
+  .extras{margin-top:10px;border-top:1px dashed var(--border);padding-top:10px}
+  .note{width:100%;min-height:62px;margin:6px 0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;background:#fffdf5}
+  .flash{animation:fl 1.8s}@keyframes fl{0%,60%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:none}}
+  .sq{width:100%;padding:12px 14px;font-size:15px;border:2px solid var(--green);border-radius:12px;font-family:inherit;margin-bottom:12px}
+  .sr{border:1px solid var(--border);border-radius:11px;padding:10px 13px;margin-bottom:8px;cursor:pointer;background:#fbfdfc}
+  .sr:hover{background:var(--green-l);border-color:#bcd9cc}
+  .sr-h{font-weight:700;color:var(--green-d);font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sr-s{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.8}
+  mark{background:#ffe9a8;color:#3a2f00;border-radius:3px;padding:0 2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:11.5px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:#fff}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;background:linear-gradient(135deg,#f7fbf9,#eef7f2)}
+  .stat b{display:block;font-size:22px;color:var(--green-d)}.stat span{font-size:12px;color:var(--muted)}
+  .warn{background:#fdf6e0;border:1px solid #eadfae;color:#7a6314;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:12px}
+  body.dark{--bg:#0e1814;--card:#15241d;--ink:#e4eee8;--muted:#9bb2a6;--border:#2b4036;--green-l:#1c3328;color-scheme:dark}
+  body.dark .unit-head h2,body.dark .axis-head b,body.dark .sidebar h3,body.dark .modal h3,body.dark .field label,body.dark .auth-wrap h2,
+  body.dark .badge,body.dark .pano-name,body.dark .gp-top,body.dark .sr-h,body.dark .stat b,body.dark h3,body.dark .tabs button,body.dark .tab-mini button{color:#a8e0c4}
+  body.dark .tabs button.active,body.dark .tab-mini button.active{color:#fff}
+  body.dark .toolbar,body.dark .modal,body.dark .axis,body.dark .att-item,body.dark .pano-item,body.dark .unit-item:not(.active),body.dark .issue-card,
+  body.dark .field input,body.dark .field textarea,body.dark .field select,body.dark .sq,body.dark .sr,body.dark .chip:not(.on),body.dark .chk:not(.on),
+  body.dark .btn:not(.btn-primary):not(.btn-gold):not(.btn-red):not(.btn-ghost){background:var(--card);color:var(--ink)}
+  body.dark .btn-ghost{background:#1c3328;color:#cfe8da;border-color:#2b4036}
+  body.dark .axis-head{background:#1c3328}body.dark .intro-box,body.dark .stat{background:#183026;border-color:#2b4036}
+  body.dark .guide-box,body.dark .warn,body.dark .badge.gold{background:#2a2614;color:#ecd98a;border-color:#4a4220}
+  body.dark .note{background:#1d2a22;color:var(--ink)}body.dark .bar{background:#243a30}
+  body.dark .modal-back .modal [style*="background:#f7faf8"]{background:#183026!important}
+
+  .seal-img{width:50px;height:50px;object-fit:contain;border-radius:50%}
+  .notice{background:#fdf6e0;border-bottom:1px solid #eadfae;color:#7a6314;font-size:12.5px;text-align:center;padding:7px 14px;line-height:1.7}
+  .notice-box{background:#fdf6e0;border:1px solid #eadfae;color:#7a6314;border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.8;margin-bottom:14px;text-align:center}
+  body.dark .notice,body.dark .notice-box{background:#2a2614;color:#ecd98a;border-color:#4a4220}
+
+  /* إصلاح الوضع الليلي */
+  body.dark{background:#0b1410}
+  body.dark [style*="--green-d"]{color:#a8e0c4!important}
+  body.dark input,body.dark textarea,body.dark select{background:#1d2a22;color:var(--ink);border-color:var(--border)}
+  body.dark .auth-wrap,body.dark .tab-mini button:not(.active),body.dark .issue-card,body.dark .att-item{background:var(--card);color:var(--ink)}
+  body.dark .axis-body,body.dark .intro-box,body.dark .guide-box h4{color:var(--ink)}
+  body.dark .guide-box h4{color:#ecd98a}
+  #installBtn{background:#c9a227!important;color:#fff!important}
+
+  /* لوحة الإعلانات */
+  .bd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .bd-tab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-family:inherit;font-weight:700;color:var(--green-d)}
+  .bd-tab.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .bd-card{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:9px;background:var(--card)}
+  .bd-urgent{border-color:#c0392b;background:#fdecea}
+  .bd-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bd-h small{color:var(--muted)}
+  .bd-t{margin-top:6px;line-height:1.9;font-size:13.5px}
+  .bd-day{font-weight:800;color:var(--green-d);margin:12px 0 6px}.bd-day.today{color:#b8860b}
+  .bd-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--card);font-size:13px}
+  .bd-row b{min-width:110px}.bd-left{font-weight:800;color:#b8860b}.bd-past{opacity:.55}
+  body.dark .bd-urgent{background:#3a1a17}body.dark .bd-tab:not(.on){color:#a8e0c4}
+</style>
 </head>
 <body>
 
 <header>
   <div class="seal" title="وزارة التربية الوطنية — الجمهورية الجزائرية الديمقراطية الشعبية">
-    <img class="seal-img" src="/logo.png" alt="الشعار" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'">
-    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <img class="seal-img" src="logo.png" alt="الشعار" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'">
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="30" fill="none" stroke="#0b5d3b" stroke-width="2"/>
       <circle cx="32" cy="32" r="24" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="3 2"/>
       <path d="M20 38c0-7 5-12 12-12s12 5 12 12" fill="none" stroke="#0b5d3b" stroke-width="2.5" stroke-linecap="round"/>
@@ -34,15 +247,12 @@
   </div>
   <div class="user-chip hidden" id="userChip">
     <span id="userName"></span>
-    <button id="installBtn" style="display:none" onclick="installApp()" aria-label="تثبيت التطبيق">📲 تثبيت التطبيق</button>
-    <button onclick="toggleTheme()" title="الوضع الليلي" aria-label="الوضع الليلي">🌓</button>
-    <button onclick="fontStep(-1)" title="تصغير الخط" aria-label="تصغير الخط">أ-</button>
-    <button onclick="fontStep(1)" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
-    <button class="gold" onclick="openProfileModal()" aria-label="حسابي">⚙️ حسابي</button>
-    <button onclick="logout()" aria-label="خروج">خروج</button>
+    <button id="installBtn" style="display:none" onclick="installApp()">📲 تثبيت التطبيق</button>
+    <button onclick="toggleTheme()" title="الوضع الليلي">🌓</button><button onclick="fontStep(-1)" title="تصغير الخط">أ-</button><button onclick="fontStep(1)" title="تكبير الخط">أ+</button>
+    <button class="gold" onclick="openProfileModal()">⚙️ حسابي</button>
+    <button onclick="logout()">خروج</button>
   </div>
 </header>
-
 <div class="notice">ℹ️ المنصة لا تقوم مقام وزارة التربية الوطنية، وإنما هي دعامة تربوية تُعنى بالشأن التربوي وتساهم في إثرائه.</div>
 
 <!-- ============ شاشة المصادقة ============ -->
@@ -55,35 +265,39 @@
     <button id="tabReg" onclick="switchTab('reg')">تسجيل جديد</button>
   </div>
 
+  <!-- دخول -->
   <div id="loginForm">
-    <div class="field"><label>البريد الإلكتروني</label><input id="lEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
-    <div class="field"><label>كلمة المرور</label><input id="lPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="lEmail" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور</label><input id="lPass" type="password" placeholder="••••••••"></div>
     <button class="btn btn-primary btn-block" onclick="doLogin()">دخول</button>
     <div style="text-align:center;margin-top:10px">
       <button class="btn-link" onclick="openForgot()">نسيت كلمة المرور؟</button>
     </div>
   </div>
 
+  <!-- تسجيل -->
   <div id="regForm" class="hidden">
-    <div class="field"><label>الاسم</label><input id="rFirst" placeholder="الاسم" autocomplete="given-name"></div>
-    <div class="field"><label>اللقب</label><input id="rLast" placeholder="اللقب" autocomplete="family-name"></div>
-    <div class="field"><label>البريد الإلكتروني</label><input id="rEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
-    <div class="field"><label>كلمة المرور (6 أحرف على الأقل)</label><input id="rPass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+    <div class="field"><label>الاسم</label><input id="rFirst" placeholder="الاسم"></div>
+    <div class="field"><label>اللقب</label><input id="rLast" placeholder="اللقب"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="rEmail" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>كلمة المرور (6 أحرف على الأقل)</label><input id="rPass" type="password" placeholder="••••••••"></div>
     <button class="btn btn-primary btn-block" onclick="doRegister()">إنشاء الحساب</button>
     <p class="hint">سيصلك رمز تفعيل إلى بريدك الإلكتروني.</p>
   </div>
 
+  <!-- تأكيد OTP -->
   <div id="otpForm" class="hidden">
     <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">تأكيد البريد الإلكتروني</h3>
     <p class="sub" id="otpSubtitle">أدخل الرمز المكوّن من 6 أرقام المرسل إلى بريدك</p>
     <div class="otp-box" id="otpBox">
-      <input maxlength="1" inputmode="numeric" autocomplete="one-time-code" oninput="otpMove(this,0)">
+      <input maxlength="1" inputmode="numeric" oninput="otpMove(this,0)">
       <input maxlength="1" inputmode="numeric" oninput="otpMove(this,1)">
       <input maxlength="1" inputmode="numeric" oninput="otpMove(this,2)">
       <input maxlength="1" inputmode="numeric" oninput="otpMove(this,3)">
       <input maxlength="1" inputmode="numeric" oninput="otpMove(this,4)">
       <input maxlength="1" inputmode="numeric" oninput="otpMove(this,5)">
     </div>
+    <div id="devCodeBox"></div>
     <button class="btn btn-primary btn-block" onclick="verifyOTP()">تفعيل الحساب</button>
     <div style="text-align:center;margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="btn-link" onclick="resendOTP()">إعادة إرسال الرمز</button>
@@ -91,19 +305,22 @@
     </div>
   </div>
 
+  <!-- نسيت كلمة المرور -->
   <div id="forgotForm" class="hidden">
     <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">استعادة كلمة المرور</h3>
     <p class="sub">أدخل بريدك لاستلام رمز إعادة التعيين</p>
-    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" placeholder="name@example.com"></div>
     <button class="btn btn-primary btn-block" onclick="sendForgot()">إرسال الرمز</button>
     <div style="text-align:center;margin-top:10px"><button class="btn-link" onclick="backToLogin()">العودة للدخول</button></div>
   </div>
 
+  <!-- إعادة تعيين كلمة المرور -->
   <div id="resetForm" class="hidden">
     <h3 style="text-align:center;color:var(--green-d);margin:0 0 6px">تعيين كلمة مرور جديدة</h3>
     <p class="sub">أدخل الرمز وكلمة المرور الجديدة</p>
-    <div class="field"><label>رمز التحقق (6 أرقام)</label><input id="rstCode" maxlength="6" inputmode="numeric" placeholder="123456" autocomplete="one-time-code"></div>
-    <div class="field"><label>كلمة المرور الجديدة</label><input id="rstPass" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+    <div class="field"><label>رمز التحقق (6 أرقام)</label><input id="rstCode" maxlength="6" inputmode="numeric" placeholder="123456"></div>
+    <div class="field"><label>كلمة المرور الجديدة</label><input id="rstPass" type="password" placeholder="••••••••"></div>
+    <div id="devCodeReset"></div>
     <button class="btn btn-primary btn-block" onclick="doReset()">تعيين كلمة المرور</button>
     <div style="text-align:center;margin-top:10px"><button class="btn-link" onclick="backToLogin()">العودة للدخول</button></div>
   </div>
@@ -111,13 +328,13 @@
 
 <!-- ============ واجهة المنصة ============ -->
 <div id="appScreen" class="hidden">
-  <div class="toolbar" role="toolbar">
+  <div class="toolbar">
     <button class="btn btn-primary admin-only" onclick="openUnitModal()">＋ إضافة وحدة</button>
     <button class="btn btn-ghost admin-only" onclick="openAxisModal()">＋ إضافة محور</button>
     <button class="btn btn-gold" onclick="panoramaAll()">🖼 عرض بانورامي</button>
     <button class="btn btn-primary" onclick="startPresentation()">🎬 تقديم العرض</button>
-    <button class="btn btn-ghost" onclick="exportWord()">📄 ملخص Word</button>
-    <button class="btn btn-ghost" onclick="exportPDF()">📄 تصدير PDF</button>
+    <button class="btn btn-ghost admin-only" onclick="exportWord()">📄 ملخص Word</button>
+    <button class="btn btn-ghost user-only" onclick="exportPDF()">📄 تصدير PDF</button>
     <button class="btn btn-ghost admin-only" onclick="exportJSON()">💾 حفظ نسخة JSON</button>
     <button class="btn btn-ghost admin-only" onclick="showUsers()">👥 المستخدمون</button>
     <button class="btn btn-gold" onclick="openIssueModal()">📝 طرح انشغال</button>
@@ -157,6 +374,7 @@
     <div>
       <h4>👤 إدارة المنصة</h4>
       <p><b>المدير :</b> <span id="footerAdmin">—</span></p>
+      <p><b>البريد:</b> <span id="footerEmail">—</span></p>
       <p><b>الجهة المشرفة:</b> وزارة التربية الوطنية</p>
     </div>
     <div>
@@ -168,7 +386,7 @@
   <div class="footer-bottom">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية — المفتشية العامة <br>المنصة لا تقوم مقام وزارة التربية الوطنية، وإنما هي دعامة تربوية تُعنى بالشأن التربوي وتساهم في إثرائه.</div>
 </footer>
 
-<!-- Modals -->
+<!-- Modal: unit -->
 <div class="modal-back" id="unitModal"><div class="modal">
   <h3 id="unitModalTitle">إضافة وحدة</h3><input type="hidden" id="unitEditId">
   <div class="field"><label>العنوان</label><input id="unitTitle"></div>
@@ -180,6 +398,7 @@
   <button class="btn btn-primary" onclick="saveUnit()">حفظ</button></div>
 </div></div>
 
+<!-- Modal: axis -->
 <div class="modal-back" id="axisModal"><div class="modal">
   <h3 id="axisModalTitle">إضافة محور</h3><input type="hidden" id="axisEditId">
   <div class="field"><label>الرقم</label><input id="axisNum"></div>
@@ -192,20 +411,23 @@
   <button class="btn btn-primary" onclick="saveAxis()">حفظ</button></div>
 </div></div>
 
+<!-- Modal: attachment -->
 <div class="modal-back" id="attModal"><div class="modal">
   <h3>إرفاق ملف</h3><input type="hidden" id="attAxisId">
   <div class="field"><label>اختر الملف (صور، فيديو، PDF، Word)</label>
   <input type="file" id="attFile" accept="image/*,video/*,.pdf,.doc,.docx"></div>
-  <p class="hint">حوّل PowerPoint/Excel إلى PDF أولاً. الحد الأقصى 8 ميغابايت.</p>
+  <p class="hint">حوّل PowerPoint/Excel إلى PDF أولاً.</p>
   <div class="modal-actions"><button class="btn" onclick="closeModal('attModal')">إلغاء</button>
   <button class="btn btn-primary" onclick="saveAttachment()">إرفاق</button></div>
 </div></div>
 
+<!-- Modal: panorama -->
 <div class="modal-back" id="panoModal"><div class="modal">
   <h3 id="panoTitle">العرض البانورامي</h3><div id="panoBody"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('panoModal')">إغلاق</button></div>
 </div></div>
 
+<!-- Modal: presentation -->
 <div class="modal-back" id="presModal"><div class="modal">
   <h3>تقديم العرض</h3><div id="presBody"></div>
   <div class="slide-nav">
@@ -216,11 +438,13 @@
   <div class="modal-actions"><button class="btn" onclick="closeModal('presModal')">إغلاق</button></div>
 </div></div>
 
+<!-- Modal: users -->
 <div class="modal-back" id="usersModal"><div class="modal">
   <h3>المستخدمون</h3><div id="usersBody"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('usersModal')">إغلاق</button></div>
 </div></div>
 
+<!-- Modal: account settings (tabs) -->
 <div class="modal-back" id="accountModal"><div class="modal" style="width:min(560px,100%)">
   <h3>⚙️ إعدادات الحساب</h3>
   <div class="tab-mini">
@@ -228,31 +452,37 @@
     <button id="tabAccEmail" onclick="accTab('email')">تغيير البريد</button>
     <button id="tabAccPass" onclick="accTab('pass')">تغيير كلمة المرور</button>
   </div>
+
   <div id="accProfile">
     <div class="field"><label>الاسم</label><input id="pFirst"></div>
     <div class="field"><label>اللقب</label><input id="pLast"></div>
     <div class="field"><label>البريد الحالي</label><input id="pEmail" disabled style="background:#eee"></div>
     <div class="modal-actions"><button class="btn btn-primary" onclick="saveProfile()">حفظ</button></div>
   </div>
+
   <div id="accEmail" class="hidden">
     <p class="hint" style="margin-bottom:10px">سيُرسل رمز تأكيد إلى البريد الجديد. أدخل كلمة المرور الحالية للتأكيد.</p>
     <div class="field"><label>البريد الجديد</label><input id="newEmail" type="email" placeholder="new@example.com"></div>
     <div class="field"><label>كلمة المرور الحالية</label><input id="emailPass" type="password" placeholder="••••••••"></div>
     <button class="btn btn-primary btn-block" onclick="requestEmailChange()">إرسال رمز التأكيد</button>
     <div id="emailChangeBox" class="hidden" style="margin-top:14px">
-      <div class="field"><label>رمز التأكيد (6 أرقام)</label><input id="emailCode" maxlength="6" inputmode="numeric" placeholder="123456" autocomplete="one-time-code"></div>
+      <div class="field"><label>رمز التأكيد (6 أرقام)</label><input id="emailCode" maxlength="6" inputmode="numeric" placeholder="123456"></div>
+      <div id="devCodeEmail"></div>
       <button class="btn btn-primary btn-block" onclick="confirmEmailChange()">تأكيد التغيير</button>
     </div>
   </div>
+
   <div id="accPass" class="hidden">
     <div class="field"><label>كلمة المرور الحالية</label><input id="curPass" type="password" placeholder="••••••••"></div>
     <div class="field"><label>كلمة المرور الجديدة</label><input id="newPass" type="password" placeholder="••••••••"></div>
     <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="newPass2" type="password" placeholder="••••••••"></div>
     <div class="modal-actions"><button class="btn btn-primary" onclick="changePassword()">تغيير كلمة المرور</button></div>
   </div>
+
   <div class="modal-actions"><button class="btn" onclick="closeModal('accountModal')">إغلاق</button></div>
 </div></div>
 
+<!-- Modal: edit user (admin) -->
 <div class="modal-back" id="editUserModal"><div class="modal" style="width:min(500px,100%)">
   <h3>تعديل مستخدم</h3><input type="hidden" id="euId">
   <div class="field"><label>الاسم</label><input id="euFirst"></div>
@@ -262,6 +492,7 @@
   <button class="btn btn-primary" onclick="saveEditUser()">حفظ</button></div>
 </div></div>
 
+<!-- Modal: issue -->
 <div class="modal-back" id="issueModal"><div class="modal" style="width:min(600px,100%)">
   <h3>📝 طرح انشغال</h3>
   <div class="field"><label>موضوع الانشغال</label><input id="issueSubject" placeholder="مثال: استفسار حول محور الدافعية"></div>
@@ -270,11 +501,13 @@
   <button class="btn btn-primary" onclick="submitIssue()">إرسال</button></div>
 </div></div>
 
+<!-- Modal: issues list -->
 <div class="modal-back" id="issuesModal"><div class="modal">
   <h3 id="issuesTitle">الانشغالات</h3><div id="issuesBody"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('issuesModal')">إغلاق</button></div>
 </div></div>
 
+<!-- Modal: reply issue -->
 <div class="modal-back" id="replyModal"><div class="modal" style="width:min(600px,100%)">
   <h3>الرد على الانشغال</h3><input type="hidden" id="replyId">
   <div id="replyOriginal" style="background:#f7faf8;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px"></div>
@@ -283,13 +516,13 @@
   <button class="btn btn-primary" onclick="sendReply()">إرسال الرد</button></div>
 </div></div>
 
+
 <div class="modal-back" id="searchModal"><div class="modal" style="width:min(720px,100%)">
   <h3>🔍 بحث في المحتوى</h3>
   <input id="sq" class="sq" placeholder="ابحث في العناوين والعناصر والكفاءات والتقويم…" oninput="doSearch()">
   <div id="sres"></div>
   <div class="modal-actions"><button class="btn" onclick="closeModal('searchModal')">إغلاق</button></div>
 </div></div>
-
 <div class="modal-back" id="progModal"><div class="modal" style="width:min(760px,100%)">
   <h3>📈 متابعة تقدّمي</h3><div id="progBody"></div>
   <p class="hint">يُحفظ التقدّم والملاحظات على هذا الجهاز وهذا المتصفح فقط.</p>
@@ -297,7 +530,6 @@
   <button class="btn btn-gold" onclick="printProgress()">🖨 طباعة بطاقة المتابعة</button>
   <button class="btn btn-primary" onclick="closeModal('progModal')">إغلاق</button></div>
 </div></div>
-
 <div class="modal-back" id="statsModal"><div class="modal" style="width:min(820px,100%)">
   <h3>📊 لوحة إحصائيات المنصة</h3><div id="statsBody"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('statsModal')">إغلاق</button></div>
@@ -307,14 +539,1039 @@
   <h3>📢 لوحة الإعلانات</h3><div id="boardBody" style="max-height:68vh;overflow:auto"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('boardModal')">إغلاق</button></div>
 </div></div>
-
 <div class="toast" id="toast"></div>
 
-<script src="/data.js"></script>
-<script src="/js/core.js"></script>
-<script src="/js/units.js"></script>
-<script src="/js/attachments.js"></script>
-<script src="/js/features.js"></script>
-<script src="/js/app.js"></script>
+<script src="data.js"></script>
+<script>
+let token = localStorage.getItem("fp_token") || "";
+let currentUser = null;
+let units = [];
+let activeUnitId = null;
+let slideIndex = 0, slideDeck = [];
+let allUsersCache = [];
+let issuesCache = [];
+let pendingEmail = "";
+let devCode = "";
+
+function esc(s){ return (s||"").replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function uid(){ return "id_"+Math.random().toString(36).slice(2,9); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll(".modal-back").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("open"); }));
+
+/* ============ التبويبات ============ */
+function switchTab(t){
+  document.getElementById("tabLogin").classList.toggle("active", t==="login");
+  document.getElementById("tabReg").classList.toggle("active", t==="reg");
+  document.getElementById("loginForm").classList.toggle("hidden", t!=="login");
+  document.getElementById("regForm").classList.toggle("hidden", t!=="reg");
+  document.getElementById("otpForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+}
+function backToLogin(){
+  document.getElementById("otpForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("regForm").classList.add("hidden");
+  document.getElementById("tabLogin").classList.add("active");
+  document.getElementById("tabReg").classList.remove("active");
+}
+
+/* ============ API ============ */
+async function api(path, method="GET", body=null){
+  const opts = { method, headers: { "Content-Type":"application/json" } };
+  if(token) opts.headers.Authorization = "Bearer " + token;
+  if(body) opts.body = JSON.stringify(body);
+  let r;
+  try{ r = await fetch(path, opts); }catch{ throw new Error("تعذّر الاتصال بالخادم — تأكد أنه يعمل"); }
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok){
+    if(r.status===401 && method==="GET" && token){ logout(); throw new Error("انتهت الجلسة، سجّل الدخول من جديد"); }
+    throw new Error(data.error || "خطأ ("+r.status+")");
+  }
+  return data;
+}
+
+/* ============ OTP ============ */
+function otpMove(el, idx){
+  el.value = el.value.replace(/[^0-9]/g,"");
+  const boxes = document.querySelectorAll("#otpBox input");
+  if(el.value && idx < boxes.length-1) boxes[idx+1].focus();
+  if(!el.value && idx > 0) boxes[idx-1].focus();
+}
+function getOTP(){
+  return Array.from(document.querySelectorAll("#otpBox input")).map(i=>i.value).join("");
+}
+function showOTP(email, purpose, code){
+  devCode = code || "";
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("regForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.add("hidden");
+  document.getElementById("resetForm").classList.add("hidden");
+  document.getElementById("otpForm").classList.remove("hidden");
+  document.getElementById("otpSubtitle").textContent = `أدخل الرمز المكوّن من 6 أرقام المرسل إلى ${email}`;
+  document.querySelectorAll("#otpBox input").forEach(i=>i.value="");
+  document.getElementById("devCodeBox").innerHTML = devCode
+    ? `<div class="dev-code">وضع التطوير — الرمز: <b>${devCode}</b></div>` : "";
+  document.querySelector("#otpBox input").focus();
+  window._otpEmail = email;
+  window._otpPurpose = purpose;
+}
+async function verifyOTP(){
+  const code = getOTP();
+  if(code.length !== 6){ toast("⚠️ أدخل الرمز كاملاً"); return; }
+  try{
+    const r = await api("/api/auth/verify-otp","POST",{
+      email: window._otpEmail, code, purpose: window._otpPurpose
+    });
+    token = r.token; currentUser = r.user;
+    localStorage.setItem("fp_token", token);
+    afterLogin();
+    toast("✅ تم تفعيل الحساب");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+async function resendOTP(){
+  try{
+    const r = await api("/api/auth/resend-otp","POST",{
+      email: window._otpEmail, purpose: window._otpPurpose
+    });
+    if(r.devCode) document.getElementById("devCodeBox").innerHTML = `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>`;
+    toast("📧 تم إعادة إرسال الرمز");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ التسجيل ============ */
+async function doRegister(){
+  try{
+    const r = await api("/api/auth/register","POST",{
+      firstName: document.getElementById("rFirst").value,
+      lastName: document.getElementById("rLast").value,
+      email: document.getElementById("rEmail").value,
+      password: document.getElementById("rPass").value
+    });
+    if (r.pending) { alert("✅ " + r.message + "\nسيُبلغك المشرف بعد التفعيل، ثم تدخل بالبريد وكلمة المرور التي اخترتها."); location.reload(); return; }
+    showOTP(document.getElementById("rEmail").value, "register", r.devCode);
+    toast("📧 تم إرسال رمز التفعيل");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ الدخول ============ */
+async function doLogin(){
+  try{
+    const r = await api("/api/auth/login","POST",{
+      email: document.getElementById("lEmail").value,
+      password: document.getElementById("lPass").value
+    });
+    token = r.token; currentUser = r.user;
+    localStorage.setItem("fp_token", token);
+    afterLogin();
+  }catch(e){
+    if(e.message.includes("غير مفعّل")){
+      showOTP(document.getElementById("lEmail").value, "register");
+      toast("⚠️ أكمل تفعيل حسابك");
+    } else toast("⚠️ " + e.message);
+  }
+}
+
+/* ============ نسيت كلمة المرور ============ */
+function openForgot(){
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("forgotForm").classList.remove("hidden");
+}
+async function sendForgot(){
+  try{
+    const email = document.getElementById("fEmail").value.trim();
+    const r = await api("/api/auth/forgot-password","POST",{ email });
+    document.getElementById("forgotForm").classList.add("hidden");
+    document.getElementById("resetForm").classList.remove("hidden");
+    document.getElementById("devCodeReset").innerHTML = r.devCode
+      ? `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>` : "";
+    window._resetEmail = email;
+    toast("📧 تم إرسال رمز إعادة التعيين");
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+async function doReset(){
+  try{
+    await api("/api/auth/reset-password","POST",{
+      email: window._resetEmail,
+      code: document.getElementById("rstCode").value.trim(),
+      newPassword: document.getElementById("rstPass").value
+    });
+    toast("✅ تمت إعادة تعيين كلمة المرور — سجّل الدخول");
+    document.getElementById("rstCode").value="";
+    document.getElementById("rstPass").value="";
+    backToLogin();
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ بعد الدخول ============ */
+function logout(){
+  token = ""; currentUser = null; localStorage.removeItem("fp_token");
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("userChip").classList.add("hidden");
+  document.getElementById("siteFooter").classList.add("hidden");
+  backToLogin();
+}
+async function afterLogin(){
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("userChip").classList.remove("hidden");
+  document.getElementById("siteFooter").classList.remove("hidden");
+  document.getElementById("userName").textContent = currentUser.firstName + " " + currentUser.lastName;
+  const isAdmin = currentUser.role==="admin";
+  document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden", !isAdmin));
+  document.querySelectorAll(".user-only").forEach(el=>el.classList.toggle("hidden", isAdmin));
+  document.getElementById("footerAdmin").textContent = isAdmin ? "لهلالي درويش" : "المدير العام";
+   document.getElementById("footerEmail").textContent = "lehlaliazedine68@gmail.com";
+  await loadUnits();
+  if(!units.length && isAdmin){
+    for(const u of ORIGINAL_DATA){
+      const created = await api("/api/units","POST", u);
+      units.push(created);
+    }
+    renderUnits(); renderContent();
+  }
+}
+async function loadUnits(){
+  try{
+    units = await api("/api/units");
+    if(units.length && !activeUnitId) activeUnitId = units[0].id;
+    renderUnits(); renderContent();
+  }catch(e){ toast("⚠️ " + e.message); }
+}
+
+/* ============ عرض الوحدات ============ */
+function renderUnits(){
+  const list = document.getElementById("unitList");
+  document.getElementById("unitCount").textContent = units.length;
+  if(!units.length){ list.innerHTML = '<div class="empty">لا توجد وحدات</div>'; return; }
+  list.innerHTML = units.map(u=>`
+    <div class="unit-item ${u.id===activeUnitId?'active':''}" onclick="selectUnit('${u.id}')">
+      <b>${esc(u.title)}</b>
+      <small>${esc(u.hours||"")} — ${(u.axes||[]).length} محاور</small>
+    </div>`).join("");
+}
+function selectUnit(id){ activeUnitId=id; renderUnits(); renderContent(); }
+function nl2li(s){
+  if(!s) return '<span style="color:#8aa">—</span>';
+  const lines = s.split("\n").filter(x=>x.trim());
+  if(lines.length<=1) return esc(s);
+  return '<ul class="comp-list">'+lines.map(l=>`<li>${esc(l.replace(/^-\s*/,""))}</li>`).join("")+'</ul>';
+}
+function renderContent(){
+  const c = document.getElementById("content");
+  const u = units.find(x=>x.id===activeUnitId);
+  if(!u){ c.innerHTML = '<div class="empty">اختر وحدة</div>'; return; }
+  const isAdmin = currentUser && currentUser.role==="admin";
+  let html = `
+  <div class="unit-head">
+    <h2>${esc(u.title)}</h2>
+    <div class="badges">
+      <span class="badge">⏱ ${esc(u.hours||"—")}</span>
+      <span class="badge gold">🎯 ${esc(u.target||"—")}</span>
+      <span class="badge">📚 ${(u.axes||[]).length} محاور</span>
+    </div>
+    ${isAdmin?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="openUnitModal('${u.id}')">✏️ تعديل</button>
+      <button class="btn btn-red" onclick="deleteUnit('${u.id}')">🗑 حذف</button>
+      <button class="btn btn-gold" onclick="panoramaUnit('${u.id}')">🖼 بانورامي</button>
+    </div>`:''}
+  </div>`;
+  if(u.intro) html += `<div class="intro-box"><b style="color:var(--green-d)">📌 المقدمة</b>\n${esc(u.intro)}</div>`;
+  if(u.guide) html += `<div class="guide-box"><h4>🧭 توجيهات خاصة للمؤطر</h4>${esc(u.guide)}</div>`;
+  html += `<h3 style="color:var(--green-d);margin:6px 0 12px">🧩 المحاور</h3>`;
+  (u.axes||[]).forEach((a,i)=>{
+    html += `
+    <div class="axis ${isDone(a.id)?'done':''}" id="ax_${a.id}">
+      <div class="axis-head">
+        <div class="axis-num">${esc(a.num||i+1)}</div>
+        <b>${esc(a.title)}</b>
+        <button class="chk ${isDone(a.id)?'on':''}" onclick="toggleDone('${a.id}')">${isDone(a.id)?'✔ تمّت المراجعة':'☐ تمّت المراجعة'}</button>
+        ${isAdmin?`<button class="btn btn-ghost sm" ${i===0?'disabled':''} onclick="moveAxis('${u.id}','${a.id}',-1)" title="رفع">⬆</button>
+        <button class="btn btn-ghost sm" ${i===(u.axes.length-1)?'disabled':''} onclick="moveAxis('${u.id}','${a.id}',1)" title="خفض">⬇</button>`:''}
+        ${isAdmin?`<button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px" onclick="openAxisModal('${u.id}','${a.id}')">✏️</button>
+        <button class="btn btn-red" style="padding:4px 9px;font-size:11.5px" onclick="deleteAxis('${u.id}','${a.id}')">🗑</button>`:''}
+      </div>
+      <div class="axis-body">
+        <span class="lbl">العناصر الأساسية</span><div>${nl2li(a.elements)}</div>
+        <span class="lbl">الكفاءات المستهدفة</span><div>${nl2li(a.comp)}</div>
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+          <div><span class="lbl">المدة</span><span class="badge">${esc(a.dur||"—")}</span></div>
+          <div style="flex:1"><span class="lbl">التقويم</span><div>${nl2li(a.eval)}</div></div>
+        </div>
+        ${axisExtras(u,a)}
+        <div class="attachments">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="lbl" style="margin:0">📎 المرفقات (${(a.atts||[]).length})</span>
+            <div>
+              ${isAdmin?`<button class="btn btn-ghost" style="padding:4px 10px;font-size:11.5px" onclick="openAttModal('${u.id}','${a.id}')">＋ إرفاق</button>`:''}
+              ${(a.atts||[]).length?`<button class="btn btn-gold" style="padding:4px 10px;font-size:11.5px" onclick="panoramaAxis('${u.id}','${a.id}')">🖼 بانورامي</button>`:''}
+            </div>
+          </div>
+          ${(a.atts||[]).map((att,ai)=>`
+            <div class="att-item">
+              <span class="kind">${att.kind}</span>
+              <span class="name">${esc(att.name)}</span>
+              <div>
+                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="previewAtt('${u.id}','${a.id}',${ai})" title="معاينة">👁</button>
+                <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="downloadAtt('${u.id}','${a.id}',${ai})" title="تحميل">⬇</button>
+                ${isAdmin?`<button class="btn btn-red" style="padding:4px 8px;font-size:11.5px" onclick="removeAtt('${u.id}','${a.id}',${ai})">✕</button>`:''}
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  });
+  c.innerHTML = html;
+}
+
+/* ============ CRUD الوحدات ============ */
+function openUnitModal(id){
+  const m = document.getElementById("unitModal");
+  document.getElementById("unitEditId").value = id||"";
+  if(id){
+    const u = units.find(x=>x.id===id);
+    document.getElementById("unitModalTitle").textContent = "تعديل الوحدة";
+    document.getElementById("unitTitle").value = u.title||"";
+    document.getElementById("unitHours").value = u.hours||"";
+    document.getElementById("unitTarget").value = u.target||"";
+    document.getElementById("unitIntro").value = u.intro||"";
+    document.getElementById("unitGuide").value = u.guide||"";
+  }else{
+    document.getElementById("unitModalTitle").textContent = "إضافة وحدة";
+    ["unitTitle","unitHours","unitTarget","unitIntro","unitGuide"].forEach(k=>document.getElementById(k).value="");
+  }
+  m.classList.add("open");
+}
+async function saveUnit(){
+  const id = document.getElementById("unitEditId").value;
+  const data = {
+    title: document.getElementById("unitTitle").value.trim(),
+    hours: document.getElementById("unitHours").value.trim(),
+    target: document.getElementById("unitTarget").value.trim(),
+    intro: document.getElementById("unitIntro").value.trim(),
+    guide: document.getElementById("unitGuide").value.trim()
+  };
+  if(!data.title){ toast("⚠️ العنوان مطلوب"); return; }
+  try{
+    if(id){
+      const updated = await api("/api/units/"+id,"PUT", data);
+      const idx = units.findIndex(x=>x.id===id); units[idx] = updated;
+    }else{
+      const created = await api("/api/units","POST", {...data, axes:[]});
+      units.push(created); activeUnitId = created.id;
+    }
+    closeModal("unitModal"); renderUnits(); renderContent(); toast("✅ تم الحفظ");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteUnit(id){
+  if(!confirm("حذف الوحدة وكل محاورها؟")) return;
+  try{
+    await api("/api/units/"+id,"DELETE");
+    units = units.filter(x=>x.id!==id);
+    if(activeUnitId===id) activeUnitId = units[0]?.id || null;
+    renderUnits(); renderContent(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function openAxisModal(unitId, axisId){
+  if(!unitId) unitId = activeUnitId;
+  const u = units.find(x=>x.id===unitId);
+  if(!u){ toast("⚠️ اختر وحدة"); return; }
+  const m = document.getElementById("axisModal");
+  document.getElementById("axisEditId").value = axisId||"";
+  document.getElementById("axisModalTitle").textContent = axisId?"تعديل المحور":"إضافة محور";
+  if(axisId){
+    const a = u.axes.find(x=>x.id===axisId);
+    document.getElementById("axisNum").value = a.num||"";
+    document.getElementById("axisTitle").value = a.title||"";
+    document.getElementById("axisElements").value = a.elements||"";
+    document.getElementById("axisComp").value = a.comp||"";
+    document.getElementById("axisDur").value = a.dur||"";
+    document.getElementById("axisEval").value = a.eval||"";
+  }else{
+    document.getElementById("axisNum").value = String((u.axes.length+1)).padStart(2,"0");
+    ["axisTitle","axisElements","axisComp","axisDur","axisEval"].forEach(k=>document.getElementById(k).value="");
+  }
+  m.dataset.unitId = unitId;
+  m.classList.add("open");
+}
+async function saveAxis(){
+  const unitId = document.getElementById("axisModal").dataset.unitId;
+  const u = units.find(x=>x.id===unitId);
+  const id = document.getElementById("axisEditId").value;
+  const data = {
+    num: document.getElementById("axisNum").value.trim(),
+    title: document.getElementById("axisTitle").value.trim(),
+    elements: document.getElementById("axisElements").value.trim(),
+    comp: document.getElementById("axisComp").value.trim(),
+    dur: document.getElementById("axisDur").value.trim(),
+    eval: document.getElementById("axisEval").value.trim()
+  };
+  if(!data.title){ toast("⚠️ الموضوع مطلوب"); return; }
+  try{
+    if(id){
+      const idx = u.axes.findIndex(x=>x.id===id);
+      u.axes[idx] = {...u.axes[idx], ...data};
+    }else{
+      u.axes.push({ id:uid(), atts:[], ...data });
+    }
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    closeModal("axisModal"); renderContent(); renderUnits(); toast("✅ تم حفظ المحور");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteAxis(unitId, axisId){
+  if(!confirm("حذف المحور ومرفقاته؟")) return;
+  const u = units.find(x=>x.id===unitId);
+  u.axes = u.axes.filter(x=>x.id!==axisId);
+  try{
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    renderContent(); renderUnits(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ المرفقات ============ */
+function openAttModal(unitId, axisId){
+  const m = document.getElementById("attModal");
+  document.getElementById("attAxisId").value = unitId+"|"+axisId;
+  document.getElementById("attFile").value = "";
+  m.classList.add("open");
+}
+function saveAttachment(){
+  const [unitId, axisId] = document.getElementById("attAxisId").value.split("|");
+  const file = document.getElementById("attFile").files[0];
+  if(!file){ toast("⚠️ اختر ملفاً"); return; }
+  const ext = file.name.split(".").pop().toLowerCase();
+  if(file.size>8*1048576){ toast("⚠️ الملف يتجاوز 8 ميغابايت — اضغطه أولاً"); return; }
+  if(["ppt","pptx","xls","xlsx"].includes(ext)){ toast("⚠️ حوّل إلى PDF أولاً"); return; }
+  const reader = new FileReader();
+  reader.onload = async e=>{
+    const att = { id:uid(), name:file.name, kind:ext.toUpperCase(), mime:file.type, data:e.target.result };
+    const u = units.find(x=>x.id===unitId);
+    u.axes.find(x=>x.id===axisId).atts.push(att);
+    try{
+      await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+      closeModal("attModal"); renderContent(); toast("📎 تم الإرفاق");
+    }catch(err){ toast("⚠️ "+err.message); }
+  };
+  reader.readAsDataURL(file);
+}
+async function removeAtt(unitId, axisId, idx){
+  if(!confirm("حذف المرفق؟")) return;
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  a.atts.splice(idx,1);
+  try{
+    await api("/api/units/"+unitId,"PUT", {axes:u.axes});
+    renderContent(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ البانوراما ============ */
+function panoramaAll(){
+  const items = [];
+  units.forEach(u=>u.axes.forEach(a=>a.atts.forEach(att=>items.push({att, ctx:`${u.title} — ${a.title}`}))));
+  showPanorama(items, "العرض البانورامي الشامل");
+}
+function panoramaUnit(unitId){
+  const u = units.find(x=>x.id===unitId);
+  const items = [];
+  u.axes.forEach(a=>a.atts.forEach(att=>items.push({att, ctx:a.title})));
+  showPanorama(items, `العرض البانورامي — ${u.title}`);
+}
+function panoramaAxis(unitId, axisId){
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  showPanorama(a.atts.map(att=>({att, ctx:a.title})), `العرض البانورامي — ${a.title}`);
+}
+function previewAtt(unitId, axisId, idx){
+  const u = units.find(x=>x.id===unitId);
+  const a = u.axes.find(x=>x.id===axisId);
+  showPanorama([{att:a.atts[idx], ctx:a.title}], a.atts[idx].name);
+}
+function showPanorama(items, title){
+  document.getElementById("panoTitle").textContent = title;
+  const body = document.getElementById("panoBody");
+  if(!items.length){ body.innerHTML = '<div class="empty">لا توجد مرفقات</div>'; }
+  else{
+    body.innerHTML = '<div class="panorama">'+items.map(it=>{
+      const a = it.att; let media = "";
+      if(a.mime && a.mime.startsWith("image/")) media = `<img src="${a.data}">`;
+      else if(a.mime && a.mime.startsWith("video/")) media = `<video controls src="${a.data}"></video>`;
+      else if(a.kind==="PDF") media = `<iframe src="${a.data}" style="width:100%;height:150px;border:0"></iframe>`;
+      else if(["DOC","DOCX"].includes(a.kind)) media = `<div style="padding:8px;font-size:11.5px;height:150px;overflow:auto;background:#f7faf8">${esc(a.text||"(نص Word)")}</div>`;
+      else media = `<div style="height:150px;display:grid;place-items:center;color:#888">${a.kind}</div>`;
+      return `<div class="pano-item">${media}
+        <div class="pano-name">${esc(a.name)}</div>
+        <div class="pano-kind">${esc(it.ctx)}</div>
+        <div style="padding:0 8px 8px"><a href="${a.data}" download="${esc(a.name)}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
+      </div>`;
+    }).join("")+'</div>';
+  }
+  document.getElementById("panoModal").classList.add("open");
+}
+
+/* ============ تقديم العرض ============ */
+function startPresentation(){
+  const u = units.find(x=>x.id===activeUnitId);
+  if(!u){ toast("⚠️ اختر وحدة"); return; }
+  slideDeck = [];
+  slideDeck.push({h2:u.title, p:`الحجم الساعي: ${u.hours||"—"}\nالفئة: ${u.target||"—"}`});
+  if(u.intro) slideDeck.push({h3:"المقدمة", p:u.intro});
+  slideDeck.push({h3:"الخطة", p:(u.axes||[]).map(a=>`${a.num||""} — ${a.title}`).join("\n")});
+  if(u.guide) slideDeck.push({h3:"توجيه مبي للمؤطر", p:u.guide});
+  (u.axes||[]).forEach(a=>slideDeck.push({
+    h3:`المحور ${a.num||""} — ${a.title}`,
+    p:`العناصر:\n${a.elements||"—"}\n\nالكفاءات:\n${a.comp||"—"}\n\nالمدة: ${a.dur||"—"}\n\nالتقويم:\n${a.eval||"—"}`
+  }));
+  slideIndex = 0; renderSlide();
+  document.getElementById("presModal").classList.add("open");
+}
+function renderSlide(){
+  const s = slideDeck[slideIndex];
+  document.getElementById("presBody").innerHTML = `<div class="slide-stage">
+    ${s.h2?`<h2>${esc(s.h2)}</h2><p>${esc(s.p)}</p>`:`<h3>${esc(s.h3)}</h3><p>${esc(s.p)}</p>`}
+  </div><div style="text-align:center;margin-top:8px;font-size:12px;color:var(--muted)">الشريحة ${slideIndex+1} / ${slideDeck.length}</div>`;
+  document.getElementById("slideDots").innerHTML = slideDeck.map((_,i)=>
+    `<span class="dot ${i===slideIndex?'active':''}" onclick="goSlide(${i})"></span>`).join("");
+}
+function nextSlide(){ if(slideIndex<slideDeck.length-1){ slideIndex++; renderSlide(); } }
+function prevSlide(){ if(slideIndex>0){ slideIndex--; renderSlide(); } }
+function goSlide(i){ slideIndex=i; renderSlide(); }
+
+/* ============ التصدير ============ */
+function buildSummaryHTML(list=units, withNotes=false){
+  let html = `<html dir="rtl"><head><meta charset="utf-8"><title>ملخص التّكوين التّحضيري والمتخصص</title>
+  <style>
+    body{font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;padding:30px;color:#1c2b24}
+    h1{color:#0b5d3b;border-bottom:3px solid #c9a227;padding-bottom:8px}
+    h2{color:#073d27;margin-top:28px;border-right:4px solid #c9a227;padding-right:10px}
+    h3{color:#0b5d3b;margin-top:16px}
+    .box{background:#f4f7f5;border:1px solid #d7e2dc;padding:10px 14px;border-radius:8px;margin:8px 0}
+    table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+    td,th{border:1px solid #ccc;padding:6px;text-align:right;vertical-align:top}
+    th{background:#e8f3ee;color:#073d27}
+    .footer{margin-top:30px;padding-top:12px;border-top:1px solid #ccc;font-size:11px;color:#666;text-align:center}
+    @media print { body{padding:10px} h2{page-break-after:avoid} }
+  </style></head><body>`;
+  html += `<div style="text-align:center;margin-bottom:10px">
+    <div style="font-size:14px;color:#0b5d3b;font-weight:700">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+    <div style="font-size:13px;color:#0b5d3b">وزارة التربية الوطنية</div>
+    <div style="font-size:12px;color:#666">المفتشية العامة — المقاطعة الثانية - قسنطينة</div>
+  </div>`;
+  html += `<h1>ملخص التّكوين التّحضيري والمتخصص</h1>`;
+  html += `<p><b>المستخدم:</b> ${esc(currentUser?.firstName)} ${esc(currentUser?.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")}</p>`;
+  list.forEach(u=>{
+    html += `<h2>${esc(u.title)}</h2><p><b>الحجم الساعي:</b> ${esc(u.hours||"—")} | <b>الفئة:</b> ${esc(u.target||"—")}</p>`;
+    if(u.intro) html += `<div class="box"><b>المقدمة:</b><br>${esc(u.intro)}</div>`;
+    if(u.guide) html += `<div class="box"><b>توجيه المؤطر:</b><br>${esc(u.guide)}</div>`;
+    html += `<h3>المحاور</h3><table><tr><th>الرقم</th><th>الموضوع</th><th>العناصر</th><th>الكفاءات</th><th>المدة</th><th>التقويم</th></tr>`;
+    (u.axes||[]).forEach(a=>{
+      html += `<tr><td>${esc(a.num||"")}</td><td>${esc(a.title||"")}</td>
+      <td>${esc(a.elements||"").replace(/\n/g,"<br>")}</td>
+      <td>${esc(a.comp||"").replace(/\n/g,"<br>")}</td>
+      <td>${esc(a.dur||"")}</td>
+      <td>${esc(a.eval||"").replace(/\n/g,"<br>")}</td></tr>`;
+    });
+    html += `</table>`; if(withNotes) html += notesHTML(u);
+  });
+  html += `<div class="footer">هذه الوثيقة صادرة عن دعامة تربوية ولا تقوم مقام وثيقة رسمية للوزارة.<br>منصة التّكوين التّحضيري والمتخصص — وزارة التربية الوطنية © المقاطعة الثانية - لهلالي درويش</div>`;
+  html += `</body></html>`;
+  return html;
+}
+function exportWord(){
+  const blob = new Blob([buildSummaryHTML()], {type:"application/msword"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "ملخص_التّكوين_ التّحضيري والمتخصص.doc"; a.click(); toast("📄 تم إنشاء ملخص Word");
+}
+function exportPDF(){
+  const w = window.open("", "_blank");
+  w.document.write(buildSummaryHTML());
+  w.document.close();
+  setTimeout(()=>{ w.focus(); w.print(); }, 400);
+  toast("📄 نافذة الطباعة فُتحت — اختر «حفظ كـ PDF»");
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({units}, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "منصة_التكوين.json"; a.click(); toast("💾 تم الحفظ");
+}
+
+/* ============ المستخدمون ============ */
+async function showUsers(){
+  try{
+    allUsersCache = await api("/api/users");
+    document.getElementById("usersBody").innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:var(--green-l)"><th style="padding:8px;border:1px solid var(--border)">الاسم واللقب</th>
+      <th style="padding:8px;border:1px solid var(--border)">البريد</th>
+      <th style="padding:8px;border:1px solid var(--border)">الصفة</th>
+      <th style="padding:8px;border:1px solid var(--border)">الحالة</th>
+      <th style="padding:8px;border:1px solid var(--border)">التسجيل</th>
+      <th style="padding:8px;border:1px solid var(--border)">إجراءات</th></tr>
+      ${allUsersCache.map(u=>`<tr>
+        <td style="padding:8px;border:1px solid var(--border)">${esc(u.firstName)} ${esc(u.lastName)}</td>
+        <td style="padding:8px;border:1px solid var(--border)">${esc(u.email)}</td>
+        <td style="padding:8px;border:1px solid var(--border)">${u.role==="admin"?"مدير":"متكون"}</td>
+        <td style="padding:8px;border:1px solid var(--border)"><span class="${u.verified?"verified-badge":"unverified-badge"}">${u.verified?"مفعّل":"غير مفعّل"}</span></td>
+        <td style="padding:8px;border:1px solid var(--border)">${new Date(u.createdAt).toLocaleDateString("ar-DZ")}</td>
+        <td style="padding:8px;border:1px solid var(--border);white-space:nowrap">
+          ${u.id!=="u_admin"?(u.verified?`<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="setVerified('${u.id}',false)" title="إيقاف الحساب">⏸</button>`:`<button class="btn btn-gold" style="padding:3px 8px;font-size:11px" onclick="setVerified('${u.id}',true)">✔ تفعيل</button>`):""}
+          ${u.id!=="u_admin"?`<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="resetUserPass('${u.id}')" title="كلمة مرور مؤقتة">🔑</button>`:""}
+          <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="openEditUser('${u.id}')">✏️</button>
+          ${u.id!=="u_admin"?`<button class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="deleteUser('${u.id}')">🗑</button>`:""}
+        </td>
+      </tr>`).join("")}
+    </table>`;
+    document.getElementById("usersModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function openEditUser(id){
+  const u = allUsersCache.find(x=>x.id===id);
+  document.getElementById("euId").value = id;
+  document.getElementById("euFirst").value = u.firstName;
+  document.getElementById("euLast").value = u.lastName;
+  document.getElementById("euRole").value = u.role;
+  document.getElementById("editUserModal").classList.add("open");
+}
+async function saveEditUser(){
+  const id = document.getElementById("euId").value;
+  try{
+    await api("/api/users/"+id,"PUT",{
+      firstName: document.getElementById("euFirst").value.trim(),
+      lastName: document.getElementById("euLast").value.trim(),
+      role: document.getElementById("euRole").value
+    });
+    closeModal("editUserModal"); showUsers(); toast("✅ تم التعديل");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function deleteUser(id){
+  if(!confirm("حذف هذا المستخدم؟")) return;
+  try{
+    await api("/api/users/"+id,"DELETE");
+    showUsers(); toast("🗑 تم الحذف");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ إعدادات الحساب ============ */
+function openProfileModal(){
+  accTab("profile");
+  document.getElementById("pFirst").value = currentUser.firstName;
+  document.getElementById("pLast").value = currentUser.lastName;
+  document.getElementById("pEmail").value = currentUser.email;
+  document.getElementById("accountModal").classList.add("open");
+}
+function accTab(t){
+  document.getElementById("tabAccProfile").classList.toggle("active", t==="profile");
+  document.getElementById("tabAccEmail").classList.toggle("active", t==="email");
+  document.getElementById("tabAccPass").classList.toggle("active", t==="pass");
+  document.getElementById("accProfile").classList.toggle("hidden", t!=="profile");
+  document.getElementById("accEmail").classList.toggle("hidden", t!=="email");
+  document.getElementById("accPass").classList.toggle("hidden", t!=="pass");
+}
+async function saveProfile(){
+  try{
+    const updated = await api("/api/auth/profile","PUT",{
+      firstName: document.getElementById("pFirst").value.trim(),
+      lastName: document.getElementById("pLast").value.trim()
+    });
+    currentUser = updated;
+    document.getElementById("userName").textContent = updated.firstName + " " + updated.lastName;
+    toast("✅ تم تحديث الاسم واللقب");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function requestEmailChange(){
+  try{
+    const newEmail = document.getElementById("newEmail").value.trim();
+    const password = document.getElementById("emailPass").value;
+    const r = await api("/api/auth/change-email","POST",{ newEmail, password });
+    pendingEmail = newEmail;
+    document.getElementById("emailChangeBox").classList.remove("hidden");
+    document.getElementById("devCodeEmail").innerHTML = r.devCode
+      ? `<div class="dev-code">وضع التطوير — الرمز: <b>${r.devCode}</b></div>` : "";
+    toast("📧 تم إرسال رمز التأكيد إلى البريد الجديد");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function confirmEmailChange(){
+  try{
+    const code = document.getElementById("emailCode").value.trim();
+    const updated = await api("/api/auth/confirm-email-change","POST",{ newEmail: pendingEmail, code });
+    currentUser = updated;
+    document.getElementById("pEmail").value = updated.email;
+    document.getElementById("emailChangeBox").classList.add("hidden");
+    document.getElementById("newEmail").value = "";
+    document.getElementById("emailPass").value = "";
+    document.getElementById("emailCode").value = "";
+    toast("✅ تم تغيير البريد الإلكتروني");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function changePassword(){
+  const cur = document.getElementById("curPass").value;
+  const np = document.getElementById("newPass").value;
+  const np2 = document.getElementById("newPass2").value;
+  if(np !== np2){ toast("⚠️ كلمتا المرور غير متطابقتين"); return; }
+  try{
+    await api("/api/auth/change-password","PUT",{ currentPassword: cur, newPassword: np });
+    document.getElementById("curPass").value="";
+    document.getElementById("newPass").value="";
+    document.getElementById("newPass2").value="";
+    toast("✅ تم تغيير كلمة المرور");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ الانشغالات ============ */
+function openIssueModal(){
+  document.getElementById("issueSubject").value = "";
+  document.getElementById("issueMessage").value = "";
+  document.getElementById("issueModal").classList.add("open");
+}
+async function submitIssue(){
+  try{
+    await api("/api/issues","POST",{
+      subject: document.getElementById("issueSubject").value.trim(),
+      message: document.getElementById("issueMessage").value.trim()
+    });
+    closeModal("issueModal"); toast("📝 تم إرسال الانشغال");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function showIssues(){
+  try{
+    const issues = await api("/api/issues");
+    const isAdmin = currentUser.role==="admin";
+    document.getElementById("issuesTitle").textContent = isAdmin ? "📥 الانشغالات الواردة" : "📤 انشغالاتي";
+    if(!issues.length){ document.getElementById("issuesBody").innerHTML = '<div class="empty">لا توجد انشغالات</div>'; }
+    else{
+      document.getElementById("issuesBody").innerHTML = issues.map(i=>`
+        <div class="issue-card">
+          <div class="head">
+            <span class="subject">${esc(i.subject)}</span>
+            <span class="${i.status==="answered"?"status-answered":"status-pending"}">${i.status==="answered"?"تم الرد":"قيد الانتظار"}</span>
+          </div>
+          <div class="meta">${esc(i.userName)} — ${esc(i.userEmail)} — ${new Date(i.createdAt).toLocaleString("ar-DZ")}</div>
+          <div class="msg">${esc(i.message)}</div>
+          ${i.reply?`<div class="reply"><b>الرد:</b> ${esc(i.reply)}</div>`:""}
+          ${isAdmin?`<div style="margin-top:8px"><button class="btn btn-primary" style="padding:4px 12px;font-size:12px" onclick="openReply('${i.id}')">✏️ ${i.reply?"تعديل الرد":"الرد"}</button></div>`:""}
+        </div>`).join("");
+    }
+    document.getElementById("issuesModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function openReply(id){
+  try{
+    issuesCache = await api("/api/issues");
+    const i = issuesCache.find(x=>x.id===id);
+    document.getElementById("replyId").value = id;
+    document.getElementById("replyOriginal").innerHTML =
+      `<b>${esc(i.subject)}</b><br><span style="color:#666">${esc(i.userName)}</span><br><br>${esc(i.message)}`;
+    document.getElementById("replyText").value = i.reply||"";
+    document.getElementById("replyModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+async function sendReply(){
+  const id = document.getElementById("replyId").value;
+  try{
+    await api("/api/issues/"+id,"PUT",{ reply: document.getElementById("replyText").value.trim() });
+    closeModal("replyModal"); showIssues(); toast("✅ تم إرسال الرد");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+
+/* ============ بدء التشغيل ============ */
+(async function init(){
+  if(token){
+    try{
+      currentUser = await api("/api/auth/me");
+      await afterLogin();
+    }catch{ logout(); }
+  }
+})();
+</script>
+
+<script>
+/* ===== إضافات v2 ===== */
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const uk=n=>`fp_${n}_${currentUser&&currentUser.id||"x"}`;
+let prog={}, notes={};
+function loadLocal(){ prog=LS(uk("prog"),{}); notes=LS(uk("notes"),{}); }
+function saveLocal(){ try{ localStorage.setItem(uk("prog"),JSON.stringify(prog)); localStorage.setItem(uk("notes"),JSON.stringify(notes)); }catch{ toast("⚠️ تعذّر الحفظ المحلي"); } }
+const isDone=id=>!!prog[id];
+function unitStat(u){ const ax=u.axes||[], d=ax.filter(a=>prog[a.id]).length; return {d,t:ax.length,p:ax.length?Math.round(d/ax.length*100):0}; }
+function totalStat(){ let d=0,t=0; units.forEach(u=>{const s=unitStat(u); d+=s.d; t+=s.t;}); return {d,t,p:t?Math.round(d/t*100):0}; }
+
+/* تفضيلات العرض */
+function initPrefs(){ document.body.classList.toggle("dark", localStorage.fp_theme==="dark"); document.documentElement.style.setProperty("--fs", localStorage.fp_fs||1); }
+function toggleTheme(){ localStorage.fp_theme = document.body.classList.contains("dark")?"light":"dark"; initPrefs(); }
+function fontStep(d){ localStorage.fp_fs = Math.min(1.5,Math.max(.85,+((+(localStorage.fp_fs||1))+d*.1).toFixed(2))); initPrefs(); }
+function setHH(){ document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight+"px"); }
+initPrefs(); setHH(); addEventListener("resize",setHH);
+
+/* ربط مع الدوال الأصلية */
+const _al=afterLogin; afterLogin=async function(){ loadLocal(); initPrefs(); setTimeout(setHH,50); return _al(); };
+const _ru=renderUnits; renderUnits=function(){
+  _ru();
+  let g=document.getElementById("gProg");
+  if(!g){ g=document.createElement("div"); g.id="gProg"; document.getElementById("unitList").before(g); }
+  const t=totalStat();
+  g.innerHTML=`<div class="gp"><div class="gp-top"><span>إنجازي العام</span><b>${t.p}%</b></div><div class="bar"><i style="width:${t.p}%"></i></div><button class="btn-link" onclick="openProgress()">تفاصيل المتابعة ›</button></div>`;
+  document.querySelectorAll("#unitList .unit-item").forEach((el,i)=>{ if(units[i]) el.querySelector("small").insertAdjacentHTML("beforeend",` — ${unitStat(units[i]).p}%`); });
+};
+const _rc=renderContent; renderContent=function(){
+  _rc();
+  const u=units.find(x=>x.id===activeUnitId), h=document.querySelector(".unit-head");
+  if(!u||!h) return;
+  const s=unitStat(u);
+  h.insertAdjacentHTML("beforeend",`<div class="up"><div class="bar"><i style="width:${s.p}%"></i></div><small>${s.d} من ${s.t} محاور تمّت مراجعتها (${s.p}%)</small><button class="btn btn-ghost sm" onclick="printUnit('${u.id}')">🖨 طباعة الوحدة</button><button class="btn btn-gold sm" onclick="downloadUnitDoc('${u.id}')">⬇ ملخص الوحدة (Word)</button></div>`);
+};
+
+/* مراجعة المحاور + الملاحظات */
+function toggleDone(id){
+  if(prog[id]) delete prog[id]; else prog[id]=1;
+  saveLocal(); const y=scrollY; renderUnits(); renderContent(); scrollTo(0,y);
+  const u=units.find(x=>x.id===activeUnitId); if(u&&prog[id]&&unitStat(u).p===100) toast("🎉 أتممت مراجعة هذه الوحدة");
+}
+function axisExtras(u,a){
+  return `<div class="extras"><span class="lbl">📝 ملاحظاتي الخاصة <small style="font-weight:400;color:var(--muted)">(تُحفظ على هذا الجهاز)</small></span>
+    <textarea class="note" data-aid="${a.id}" placeholder="دوّن ملاحظاتك…">${esc(notes[a.id]||"")}</textarea>
+    <button class="btn btn-ghost sm" onclick="askAbout('${u.id}','${a.id}')">❓ اطرح انشغالاً حول هذا المحور</button></div>`;
+}
+document.addEventListener("input",e=>{ const t=e.target; if(t.classList&&t.classList.contains("note")){ if(t.value.trim()) notes[t.dataset.aid]=t.value; else delete notes[t.dataset.aid]; saveLocal(); } });
+function askAbout(unitId,axisId){
+  const u=units.find(x=>x.id===unitId), a=u.axes.find(x=>x.id===axisId);
+  openIssueModal();
+  document.getElementById("issueSubject").value="استفسار حول: "+a.title;
+  document.getElementById("issueMessage").value=`[${u.title} — المحور ${a.num||""}: ${a.title}]\n`;
+  document.getElementById("issueMessage").focus();
+}
+
+/* البحث الشامل */
+function nz(s){ let o="",m=[]; for(let i=0;i<s.length;i++){ const c=s[i]; if(/[\u064B-\u0652\u0640]/.test(c)) continue; o+=c.replace(/[أإآ]/,"ا").replace("ى","ي").replace("ة","ه").toLowerCase(); m.push(i); } return {o,m}; }
+let _st;
+function openSearch(){ document.getElementById("searchModal").classList.add("open"); const i=document.getElementById("sq"); i.value=""; document.getElementById("sres").innerHTML='<div class="empty">اكتب كلمة أو أكثر للبحث في كل الوحدات (Ctrl+K)</div>'; setTimeout(()=>i.focus(),50); }
+function doSearch(){ clearTimeout(_st); _st=setTimeout(runSearch,150); }
+function runSearch(){
+  const q=document.getElementById("sq").value.trim(), box=document.getElementById("sres");
+  if(q.length<2){ box.innerHTML='<div class="empty">اكتب حرفين على الأقل</div>'; return; }
+  const terms=nz(q).o.split(/\s+/).filter(Boolean), out=[];
+  const add=(u,a,label,txt,w)=>{
+    if(!txt) return; const n=nz(txt);
+    if(!terms.every(t=>n.o.includes(t))) return;
+    const p=n.o.indexOf(terms[0]), L=terms[0].length;
+    const s0=Math.max(0,p-45), e0=Math.min(n.m.length,p+L+90);
+    const from=n.m[s0], hs=n.m[p], he=n.m[p+L-1]+1, to=n.m[e0-1]+1;
+    out.push({w, html:`<div class="sr" onclick="gotoHit('${u.id}','${a?a.id:""}')"><div class="sr-h">${esc(u.title)}${a?" › "+esc((a.num||"")+" "+a.title):""}<span class="badge">${label}</span></div><div class="sr-s">${s0?"…":""}${esc(txt.slice(from,hs))}<mark>${esc(txt.slice(hs,he))}</mark>${esc(txt.slice(he,to))}${e0<n.m.length?"…":""}</div></div>`});
+  };
+  units.forEach(u=>{
+    add(u,null,"عنوان الوحدة",u.title,5); add(u,null,"المقدمة",u.intro,2); add(u,null,"توجيه المؤطر",u.guide,2);
+    (u.axes||[]).forEach(a=>{ add(u,a,"عنوان المحور",a.title,4); add(u,a,"العناصر",a.elements,3); add(u,a,"الكفاءات",a.comp,3); add(u,a,"التقويم",a.eval,2); if(notes[a.id]) add(u,a,"ملاحظتي",notes[a.id],1); });
+  });
+  out.sort((x,y)=>y.w-x.w);
+  box.innerHTML = out.length ? `<div class="hint" style="margin-bottom:8px">${out.length} نتيجة</div>`+out.slice(0,50).map(r=>r.html).join("") : '<div class="empty">لا توجد نتائج مطابقة</div>';
+}
+function gotoHit(unitId,axisId){
+  ["searchModal","progModal"].forEach(closeModal); selectUnit(unitId);
+  if(axisId) setTimeout(()=>{ const el=document.getElementById("ax_"+axisId); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),2000); } },80);
+  else scrollTo({top:0,behavior:"smooth"});
+}
+
+/* المتابعة والطباعة */
+function openProgress(){
+  const t=totalStat();
+  document.getElementById("progBody").innerHTML=`<div class="gp"><div class="gp-top"><span>الإنجاز الإجمالي</span><b>${t.p}% (${t.d}/${t.t} محور)</b></div><div class="bar"><i style="width:${t.p}%"></i></div></div>`+
+    units.map(u=>{ const s=unitStat(u); return `<div class="axis" style="padding:12px"><div class="gp-top"><b>${esc(u.title)}</b><span>${s.p}%</span></div><div class="bar"><i style="width:${s.p}%"></i></div><div class="chips">${(u.axes||[]).map(a=>`<span class="chip ${prog[a.id]?"on":""}" onclick="gotoHit('${u.id}','${a.id}')">${esc((a.num||"")+" "+a.title)}</span>`).join("")}</div></div>`; }).join("");
+  document.getElementById("progModal").classList.add("open");
+}
+function resetProgress(){ if(!confirm("تصفير كل علامات المراجعة؟ (الملاحظات تبقى)")) return; prog={}; saveLocal(); renderUnits(); renderContent(); openProgress(); }
+function printHTML(h){ const w=window.open("","_blank"); if(!w){ toast("⚠️ اسمح بالنوافذ المنبثقة للطباعة"); return; } w.document.write(h); w.document.close(); setTimeout(()=>{ w.focus(); w.print(); },400); }
+function notesHTML(u){ const r=(u.axes||[]).filter(a=>notes[a.id]); return r.length?"<h3>ملاحظاتي</h3>"+r.map(a=>`<div class="box"><b>${esc(a.title)}:</b><br>${esc(notes[a.id]).replace(/\n/g,"<br>")}</div>`).join(""):""; }
+function printUnit(id){ const u=units.find(x=>x.id===id); if(u) printHTML(buildSummaryHTML([u],true)); }
+function printProgress(){
+  const t=totalStat();
+  let h=`<html dir="rtl"><head><meta charset="utf-8"><title>بطاقة المتابعة</title><style>body{font-family:"Segoe UI",Tahoma,sans-serif;padding:30px;line-height:1.9;color:#1c2b24}h1{color:#0b5d3b;border-bottom:3px solid #c9a227}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}td,th{border:1px solid #ccc;padding:6px;text-align:right}th{background:#e8f3ee}.c{text-align:center;color:#0b5d3b}</style></head><body><div class="c"><b>الجمهورية الجزائرية الديمقراطية الشعبية</b><br>وزارة التربية الوطنية — المفتشية العامة — المقاطعة الثانية، قسنطينة</div><h1>بطاقة متابعة التكوين</h1><p><b>المتكوّن:</b> ${esc(currentUser.firstName)} ${esc(currentUser.lastName)} | <b>التاريخ:</b> ${new Date().toLocaleDateString("ar-DZ")} | <b>الإنجاز الإجمالي:</b> ${t.p}% (${t.d}/${t.t} محور)</p>`;
+  units.forEach(u=>{ const s=unitStat(u); h+=`<h3>${esc(u.title)} — ${s.p}%</h3><table><tr><th>المحور</th><th>المدة</th><th>الحالة</th></tr>${(u.axes||[]).map(a=>`<tr><td>${esc((a.num||"")+" "+a.title)}</td><td>${esc(a.dur||"")}</td><td>${prog[a.id]?"✔ تمّت المراجعة":"☐ قيد الدراسة"}</td></tr>`).join("")}</table>`; });
+  h+='<p style="font-size:11px;color:#666">بطاقة تعبّر عن المتابعة الذاتية للمتكوّن، وليست وثيقة رسمية.</p></body></html>';
+  printHTML(h);
+}
+
+/* أدوات المدير */
+async function moveAxis(unitId,axisId,d){
+  const u=units.find(x=>x.id===unitId), i=u.axes.findIndex(a=>a.id===axisId), j=i+d;
+  if(j<0||j>=u.axes.length) return;
+  [u.axes[i],u.axes[j]]=[u.axes[j],u.axes[i]];
+  try{ await api("/api/units/"+unitId,"PUT",{axes:u.axes}); renderUnits(); renderContent(); }catch(e){ toast("⚠️ "+e.message); await loadUnits(); }
+}
+async function showStats(){
+  try{
+    const [us,is]=await Promise.all([api("/api/users"),api("/api/issues")]);
+    let ax=0,at=0,sz=0; units.forEach(u=>(u.axes||[]).forEach(a=>{ ax++; (a.atts||[]).forEach(t=>{ at++; sz+=(t.data||"").length*.75; }); }));
+    const mb=sz/1048576, pend=is.filter(i=>!i.reply).length;
+    const C=[["👥",us.length,"مستخدماً"],["✅",us.filter(u=>u.verified).length,"حساباً مفعّلاً"],["🎓",us.filter(u=>u.role!=="admin").length,"متكوّناً"],["📥",pend,"انشغالاً بلا ردّ"],["📚",units.length+" / "+ax,"وحدات / محاور"],["📎",at+" ("+mb.toFixed(1)+" MB)","مرفقات"]];
+    const recent=[...us].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+    document.getElementById("statsBody").innerHTML=
+      (mb>15?'<div class="warn">⚠️ حجم المرفقات كبير؛ كل حفظ للوحدة يعيد إرسالها كلها. اضغط الصور والفيديو أو استعمل روابط خارجية.</div>':"")+
+      (us.some(u=>!u.verified)?`<div class="warn">يوجد ${us.filter(u=>!u.verified).length} حساب غير مفعّل بعد.</div>`:"")+
+      '<div class="stats">'+C.map(c=>`<div class="stat"><span>${c[0]}</span><b>${c[1]}</b><span>${c[2]}</span></div>`).join("")+"</div>"+
+      '<h3>آخر المسجّلين</h3>'+recent.map(u=>`<div class="sr" style="cursor:default"><div class="sr-h">${esc(u.firstName)} ${esc(u.lastName)} <span class="${u.verified?"verified-badge":"unverified-badge"}">${u.verified?"مفعّل":"غير مفعّل"}</span></div><div class="sr-s">${esc(u.email)} — ${new Date(u.createdAt).toLocaleDateString("ar-DZ")}</div></div>`).join("");
+    document.getElementById("statsModal").classList.add("open");
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function importJSON(){
+  const i=document.createElement("input"); i.type="file"; i.accept=".json,application/json";
+  i.onchange=async()=>{
+    try{
+      const d=JSON.parse(await i.files[0].text()), L=Array.isArray(d)?d:d.units;
+      if(!Array.isArray(L)||!L.length) throw new Error("ملف غير صالح");
+      if(!confirm(`سيتم إضافة ${L.length} وحدة كنسخ جديدة دون حذف الموجود. متابعة؟`)) return;
+      for(const u of L){ const {id,...rest}=u; await api("/api/units","POST",rest); }
+      await loadUnits(); toast("📤 تمّ الاستيراد");
+    }catch(e){ toast("⚠️ "+e.message); }
+  };
+  i.click();
+}
+
+/* تجربة الاستعمال: لوحة المفاتيح، لصق الرمز، منع النقر المزدوج */
+document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""));
+  if(e.key==="Escape"){ const o=[...document.querySelectorAll(".modal-back.open")].pop(); if(o) o.classList.remove("open"); return; }
+  if(e.key==="Enter"&&!e.shiftKey&&e.target.tagName==="INPUT"){
+    const id=(e.target.closest("#loginForm,#regForm,#forgotForm,#resetForm,#otpBox")||{}).id;
+    const f={loginForm:doLogin,regForm:doRegister,forgotForm:sendForgot,resetForm:doReset,otpBox:verifyOTP}[id]; if(f){ e.preventDefault(); f(); return; }
+  }
+  if((e.ctrlKey&&e.key.toLowerCase()==="k")||(!typing&&e.key==="/")){ if(currentUser){ e.preventDefault(); openSearch(); } return; }
+  if(document.getElementById("presModal").classList.contains("open")&&!typing){
+    if(e.key==="ArrowLeft") nextSlide(); if(e.key==="ArrowRight") prevSlide();
+  }
+});
+document.getElementById("otpBox").addEventListener("paste",e=>{
+  const t=((e.clipboardData||window.clipboardData).getData("text")||"").replace(/\D/g,"").slice(0,6); if(!t) return;
+  e.preventDefault(); document.querySelectorAll("#otpBox input").forEach((i,k)=>i.value=t[k]||"");
+});
+document.addEventListener("click",e=>{ const b=e.target.closest(".btn-block"); if(b&&!b.disabled) setTimeout(()=>{ b.disabled=true; setTimeout(()=>b.disabled=false,1500); },0); });
+
+function downloadAtt(unitId,axisId,i){
+  const a=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i];
+  const l=document.createElement("a"); l.href=a.data; l.download=a.name; document.body.appendChild(l); l.click(); l.remove();
+}
+function downloadUnitDoc(id){
+  const u=units.find(x=>x.id===id); if(!u) return;
+  const l=document.createElement("a");
+  l.href=URL.createObjectURL(new Blob([buildSummaryHTML([u],true)],{type:"application/msword"}));
+  l.download="ملخص_"+u.title.replace(/[\\/:*?"<>|]/g,"_")+".doc"; l.click(); toast("⬇ تمّ تحميل ملخص الوحدة");
+}
+</script>
+<script>
+/* تطبيق الهاتف (PWA) */
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+let _ip=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); _ip=e; document.getElementById("installBtn").style.display=""; });
+function installApp(){ if(!_ip) return; _ip.prompt(); _ip.userChoice.finally(()=>{ _ip=null; document.getElementById("installBtn").style.display="none"; }); }
+addEventListener("appinstalled",()=>{ document.getElementById("installBtn").style.display="none"; });
+</script>
+<script>
+/* موافقة المدير على الحسابات */
+async function setVerified(id,v){
+  try{ await api("/api/users/"+id,"PUT",{verified:v}); toast(v?"✅ تمّ تفعيل الحساب":"⏸ تمّ إيقاف الحساب"); await showUsers(); refreshPending(); }
+  catch(e){ toast("⚠️ "+e.message); }
+}
+async function resetUserPass(id){
+  const p=prompt("كلمة مرور مؤقتة لهذا المستخدم (6 أحرف على الأقل). أبلغه بها ليغيّرها من «حسابي»:");
+  if(!p) return;
+  try{ await api("/api/users/"+id,"PUT",{newPassword:p}); toast("🔑 تمّ تعيين كلمة المرور المؤقتة"); }
+  catch(e){ toast("⚠️ "+e.message); }
+}
+async function refreshPending(){
+  if(!currentUser||currentUser.role!=="admin") return;
+  try{
+    const n=(await api("/api/users")).filter(u=>!u.verified).length, b=document.querySelector('[onclick="showUsers()"]');
+    if(b){ b.dataset.base=b.dataset.base||b.innerHTML; b.innerHTML=b.dataset.base+(n?' <span class="unverified-badge">'+n+' بانتظار</span>':""); }
+  }catch{}
+}
+const _al3=afterLogin; afterLogin=async function(){ await _al3(); refreshPending(); };
+</script>
+<script>
+/* نافذة الإعلانات: تنبيهات + جدول التوقيت + رزنامة الامتحانات */
+let board={notices:[],schedule:[],exams:[]}, bTab="notices", bEdit=null, bPast=false;
+const BF={
+  notices:[["title","العنوان","text"],["text","النص","textarea"],["date","التاريخ","date"],["until","ينتهي في (اختياري)","date"],["urgent","تنبيه عاجل (يظهر فور دخول المتكوّن)","check"]],
+  schedule:[["date","اليوم","date"],["from","من","time"],["to","إلى","time"],["title","النشاط / الوحدة","text"],["place","المكان","text"],["who","المؤطّر","text"]],
+  exams:[["date","التاريخ","date"],["time","الساعة","time"],["subject","المادة / الاختبار","text"],["place","المكان","text"],["note","ملاحظات","text"]]
+};
+const todayISO=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
+const bq=s=>esc(s||"").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const bDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
+const bLeft=d=>{const n=Math.round((new Date(d+"T00:00:00")-new Date(todayISO()+"T00:00:00"))/864e5);return n<0?"انتهى":n===0?"اليوم":n===1?"غدًا":"بعد "+n+" أيام";};
+const bAdm=(i,a)=>a?`<span class="bd-adm"><button class="btn btn-ghost sm" onclick="bEditItem(${i})">✏️</button> <button class="btn btn-red sm" onclick="bDel(${i})">🗑</button></span>`:"";
+const bSeenKey=()=>"fp_bseen_"+(currentUser?currentUser.id:"x");
+const bActive=()=>board.notices.filter(x=>!x.until||x.until>=todayISO());
+const bUnseen=()=>{const s=LS(bSeenKey(),[]);return bActive().filter(x=>!s.includes(x.id));};
+function bBadge(){const n=bUnseen().length,e=document.getElementById("boardBadge");if(e)e.innerHTML=n?'<span class="unverified-badge">'+n+'</span>':"";}
+function bMarkSeen(){try{localStorage.setItem(bSeenKey(),JSON.stringify(bActive().map(x=>x.id)));}catch{} bBadge();}
+
+function bNotices(a){
+  const t=todayISO(), L=board.notices.map((x,i)=>({x,i})).filter(({x})=>a||!x.until||x.until>=t).sort((p,q)=>(q.x.date||"").localeCompare(p.x.date||""));
+  if(!L.length) return '<div class="empty">لا توجد تنبيهات حالياً</div>';
+  return L.map(({x,i})=>`<div class="bd-card ${x.urgent?"bd-urgent":""}"><div class="bd-h"><b>${x.urgent?"🔴 ":"📌 "}${esc(x.title||"")}</b><small>${bDate(x.date)}${x.until&&x.until<t?" — منتهٍ":""}</small>${bAdm(i,a)}</div>${x.text?`<div class="bd-t">${esc(x.text).replace(/\n/g,"<br>")}</div>`:""}</div>`).join("");
+}
+function bSchedule(a){
+  const t=todayISO(), L=board.schedule.map((x,i)=>({x,i})).filter(({x})=>bPast||x.date>=t).sort((p,q)=>((p.x.date||"")+(p.x.from||"")).localeCompare((q.x.date||"")+(q.x.from||"")));
+  if(!L.length) return '<div class="empty">لا توجد حصص قادمة</div>';
+  let out="",last="";
+  L.forEach(({x,i})=>{
+    if(x.date!==last){ last=x.date; out+=`<div class="bd-day ${x.date===t?"today":""}">${bDate(x.date)}${x.date===t?" — اليوم":""}</div>`; }
+    out+=`<div class="bd-row ${x.date<t?"bd-past":""}"><b>${esc((x.from||"")+(x.to?" - "+x.to:""))}</b><span>${esc(x.title||"")}</span>${x.place?`<span>📍 ${esc(x.place)}</span>`:""}${x.who?`<span>👤 ${esc(x.who)}</span>`:""}${bAdm(i,a)}</div>`;
+  });
+  return out;
+}
+function bExams(a){
+  const t=todayISO(), L=board.exams.map((x,i)=>({x,i})).filter(({x})=>bPast||x.date>=t).sort((p,q)=>((p.x.date||"")+(p.x.time||"")).localeCompare((q.x.date||"")+(q.x.time||"")));
+  if(!L.length) return '<div class="empty">لا توجد اختبارات قادمة</div>';
+  return L.map(({x,i})=>`<div class="bd-card ${x.date<t?"bd-past":""}"><div class="bd-h"><b>📝 ${esc(x.subject||"")}</b><span class="bd-left">${bLeft(x.date)}</span>${bAdm(i,a)}</div><div class="bd-t">${bDate(x.date)}${x.time?" — الساعة "+esc(x.time):""}${x.place?" — 📍 "+esc(x.place):""}${x.note?"<br>"+esc(x.note):""}</div></div>`).join("");
+}
+function bForm(){
+  const it=bEdit>=0?board[bTab][bEdit]:{};
+  return '<div class="bd-card" style="border-color:var(--gold)">'+BF[bTab].map(([k,l,t])=>{
+    const v=it[k]||"";
+    if(t==="textarea") return `<span class="lbl">${l}</span><textarea id="bf_${k}" class="note">${esc(v)}</textarea>`;
+    if(t==="check") return `<label class="lbl"><input type="checkbox" id="bf_${k}" ${it[k]?"checked":""}> ${l}</label>`;
+    return `<span class="lbl">${l}</span><input id="bf_${k}" type="${t}" value="${bq(v)}" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;margin:4px 0 8px">`;
+  }).join("")+'<div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-primary" onclick="bSave()">💾 حفظ</button><button class="btn" onclick="bEdit=null;renderBoard()">إلغاء</button></div></div>';
+}
+function renderBoard(){
+  const a=!!currentUser&&currentUser.role==="admin", T=[["notices","📢 التنبيهات"],["schedule","🗓 جدول التوقيت"],["exams","📝 رزنامة الامتحانات"]];
+  let h='<div class="bd-tabs">'+T.map(([k,l])=>`<button class="bd-tab ${bTab===k?"on":""}" onclick="bTabGo('${k}')">${l}</button>`).join("")+"</div>";
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+(a?'<button class="btn btn-gold sm" onclick="bEdit=-1;renderBoard()">➕ إضافة</button>':"")+(bTab!=="notices"?`<button class="btn btn-ghost sm" onclick="bPast=!bPast;renderBoard()">${bPast?"إخفاء المنتهي":"إظهار المنتهي"}</button>`:"")+'<button class="btn btn-ghost sm" onclick="printBoard()">🖨 طباعة</button></div>';
+  if(a&&bEdit!==null) h+=bForm();
+  h+=bTab==="notices"?bNotices(a):bTab==="schedule"?bSchedule(a):bExams(a);
+  document.getElementById("boardBody").innerHTML=h;
+}
+function bTabGo(k){ bTab=k; bEdit=null; renderBoard(); if(k==="notices") bMarkSeen(); }
+function bEditItem(i){ bEdit=i; renderBoard(); }
+async function openBoard(){
+  document.getElementById("boardModal").classList.add("open"); renderBoard(); if(bTab==="notices") bMarkSeen();
+  try{ board=await api("/api/board"); if(bEdit===null){ renderBoard(); if(bTab==="notices") bMarkSeen(); } }catch{}
+}
+async function bPut(next){ try{ board=await api("/api/board","PUT",next); toast("✅ تمّ الحفظ"); return true; }catch(e){ toast("⚠️ "+e.message); return false; } }
+async function bSave(){
+  const it={}; BF[bTab].forEach(([k,l,t])=>{ const el=document.getElementById("bf_"+k); it[k]=t==="check"?el.checked:el.value.trim(); });
+  if(!(bTab==="exams"?it.subject:it.title)||(bTab!=="notices"&&!it.date)){ toast("⚠️ أكمل الحقول المطلوبة (العنوان والتاريخ)"); return; }
+  if(bTab==="notices"&&!it.date) it.date=todayISO();
+  const old=bEdit>=0?board[bTab][bEdit]:null; it.id=old?old.id:Date.now().toString(36);
+  const next=JSON.parse(JSON.stringify(board)); if(old) next[bTab][bEdit]=it; else next[bTab].push(it);
+  if(await bPut(next)){ bEdit=null; renderBoard(); }
+}
+async function bDel(i){
+  if(!confirm("حذف هذا العنصر؟")) return;
+  const next=JSON.parse(JSON.stringify(board)); next[bTab].splice(i,1);
+  if(await bPut(next)) renderBoard();
+}
+function printBoard(){
+  const w={notices:"التنبيهات",schedule:"جدول التوقيت",exams:"رزنامة الامتحانات"}[bTab]; bEdit=null; renderBoard();
+  printHTML(`<html dir="rtl"><head><meta charset="utf-8"><title>${w}</title><style>body{font-family:Tahoma,sans-serif;padding:28px;line-height:1.9}h1{color:#0b5d3b;border-bottom:3px solid #c9a227}.bd-card,.bd-row{border:1px solid #ccc;border-radius:8px;padding:6px 12px;margin:6px 0}.bd-row{display:flex;gap:14px}.bd-h{display:flex;justify-content:space-between;gap:10px}.btn,.bd-adm,.bd-tabs{display:none}small{color:#666}.bd-day{font-weight:800;color:#0b5d3b;margin-top:14px}</style></head><body><h1>${w}</h1>${document.getElementById("boardBody").innerHTML}<p style="font-size:11px;color:#666;margin-top:24px">منصة تربوية داعمة، لا تقوم مقام وثيقة رسمية للوزارة.</p></body></html>`);
+}
+const _al4=afterLogin; afterLogin=async function(){
+  await _al4();
+  try{ board=await api("/api/board"); }catch{}
+  bBadge(); if(bUnseen().some(x=>x.urgent)) openBoard();
+};
+</script>
 </body>
 </html>
