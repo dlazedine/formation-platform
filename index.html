@@ -343,6 +343,7 @@
     <button class="btn btn-gold" onclick="openBoard()">📢 الإعلانات <span id="boardBadge"></span></button>
     <button class="btn btn-ghost" onclick="openProgress()">📈 تقدّمي</button>
     <button class="btn btn-ghost admin-only" onclick="showStats()">📊 إحصائيات</button>
+    <button class="btn btn-ghost admin-only" onclick="openDl()">📥 التحميلات</button>
     <button class="btn btn-ghost admin-only" onclick="importJSON()">📤 استيراد JSON</button>
   </div>
   <main>
@@ -538,6 +539,10 @@
 <div class="modal-back" id="boardModal"><div class="modal" style="width:min(860px,100%)">
   <h3>📢 لوحة الإعلانات</h3><div id="boardBody" style="max-height:68vh;overflow:auto"></div>
   <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('boardModal')">إغلاق</button></div>
+</div></div>
+<div class="modal-back" id="dlModal"><div class="modal" style="width:min(860px,100%)">
+  <h3>📥 سجل التحميلات</h3><div id="dlBody" style="max-height:68vh;overflow:auto"></div>
+  <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('dlModal')">إغلاق</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -818,6 +823,7 @@ function renderContent(){
               <div>
                 <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="previewAtt('${u.id}','${a.id}',${ai})" title="معاينة">👁</button>
                 <button class="btn" style="padding:4px 8px;font-size:11.5px" onclick="downloadAtt('${u.id}','${a.id}',${ai})" title="تحميل">⬇</button>
+                ${isAdmin?dlBadge(u.id,a.id,ai):''}
                 ${isAdmin?`<button class="btn btn-red" style="padding:4px 8px;font-size:11.5px" onclick="removeAtt('${u.id}','${a.id}',${ai})">✕</button>`:''}
               </div>
             </div>`).join("")}
@@ -1006,7 +1012,7 @@ function showPanorama(items, title){
       return `<div class="pano-item">${media}
         <div class="pano-name">${esc(a.name)}</div>
         <div class="pano-kind">${esc(it.ctx)}</div>
-        <div style="padding:0 8px 8px"><a href="${a.data}" download="${esc(a.name)}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
+        <div style="padding:0 8px 8px"><a href="${a.data}" download="${esc(a.name)}" data-dlk="${bq(attKey(a))}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
       </div>`;
     }).join("")+'</div>';
   }
@@ -1572,6 +1578,64 @@ const _al4=afterLogin; afterLogin=async function(){
   try{ board=await api("/api/board"); }catch{}
   bBadge(); if(bUnseen().some(x=>x.urgent)) openBoard();
 };
+</script>
+<script>
+/* تتبّع تحميلات المرفقات والملخصات */
+let dlLog=[], dlTab="att", dlFocus=null, dlUsers=[];
+const attKey=a=>(a.name||"")+"|"+((a.data||"").length);
+function attLoc(key){ for(const u of units) for(const x of (u.axes||[])) for(const t of (x.atts||[])) if(attKey(t)===key) return {unitId:u.id,axisId:x.id,u:u.title,x:x.title}; return {}; }
+function trackAtt(key,name,loc){
+  if(!currentUser||currentUser.role==="admin") return;
+  loc=loc||attLoc(key);
+  api("/api/downloads","POST",{attId:key,attName:name,unitId:loc.unitId||"",axisId:loc.axisId||"",kind:"attachment"}).catch(()=>{});
+}
+document.addEventListener("click",e=>{ const l=e.target.closest&&e.target.closest("a[data-dlk]"); if(l) trackAtt(l.dataset.dlk,l.getAttribute("download")); });
+const _dA=downloadAtt; downloadAtt=function(unitId,axisId,i){
+  const t=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i]; trackAtt(attKey(t),t.name,{unitId,axisId}); _dA(unitId,axisId,i);
+};
+const _dU=downloadUnitDoc; downloadUnitDoc=function(id){
+  const u=units.find(x=>x.id===id);
+  if(u&&currentUser&&currentUser.role!=="admin") api("/api/downloads","POST",{attId:"summary:"+id,attName:"ملخص الوحدة: "+u.title,unitId:id,axisId:"",kind:"summary"}).catch(()=>{});
+  _dU(id);
+};
+async function loadDl(){ if(!currentUser||currentUser.role!=="admin") return false; try{ dlLog=await api("/api/downloads"); return true; }catch(e){ dlLog=[]; return e.message; } }
+function dlBadge(unitId,axisId,ai){
+  const t=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[ai], k=attKey(t);
+  return `<button class="btn btn-ghost sm" onclick="openDl('${unitId}','${axisId}',${ai})" title="من حمّل هذا المرفق؟">👥 ${dlLog.filter(d=>d.attId===k).length}</button>`;
+}
+const dlT=d=>d?new Date(d).toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"}):"";
+async function openDl(unitId,axisId,ai){
+  dlFocus=null;
+  if(unitId){ dlFocus=attKey(units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[ai]); dlTab="att"; }
+  document.getElementById("dlModal").classList.add("open");
+  document.getElementById("dlBody").innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  const r=await loadDl();
+  try{ dlUsers=(await api("/api/users")).filter(u=>u.role!=="admin"); }catch{ dlUsers=[]; }
+  if(r!==true){ document.getElementById("dlBody").innerHTML='<div class="warn">'+esc(String(r))+'</div>'; return; }
+  renderDl(); const y=scrollY; renderContent(); scrollTo(0,y);
+}
+function renderDl(){
+  const T=[["att","📎 حسب المرفق"],["user","👤 حسب المتكوّن"],["log","🕘 السجل"]];
+  let h='<div class="bd-tabs">'+T.map(([k,l])=>`<button class="bd-tab ${dlTab===k?"on":""}" onclick="dlTab='${k}';renderDl()">${l}</button>`).join("")+"</div>";
+  h+=`<div class="hint" style="margin-bottom:8px">إجمالي التحميلات المسجّلة: ${dlLog.length} (تُسجَّل تحميلات المتكوّنين فقط، لا تجارب المدير)</div>`;
+  if(!dlLog.length&&dlTab!=="user") h+='<div class="empty">لا توجد تحميلات مسجّلة بعد</div>';
+  else if(dlTab==="att"){
+    const g={}; dlLog.forEach(d=>{ (g[d.attId]=g[d.attId]||[]).push(d); });
+    h+=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>{
+      const loc=k.startsWith("summary:")?{u:(units.find(u=>"summary:"+u.id===k)||{}).title,x:"ملخص الوحدة"}:attLoc(k), by={};
+      L.forEach(d=>{ const b=by[d.userId]=by[d.userId]||{n:0,name:d.userName,email:d.userEmail,last:d.at}; b.n++; if(d.at>b.last) b.last=d.at; });
+      const us=Object.values(by).sort((a,b)=>b.n-a.n);
+      return `<details class="bd-card" ${dlFocus===k?"open":""}><summary><b>${esc(L[0].attName||k)}</b> <span class="badge">${L.length} تحميل</span> <span class="badge gold">${us.length} متكوّن</span><br><small style="color:var(--muted)">${loc.u?esc(loc.u+" › "+(loc.x||"")):""}</small></summary>`+
+        us.map(b=>`<div class="bd-row"><b>${esc(b.name||"")}</b><span>${esc(b.email||"")}</span><span>× ${b.n}</span><span>${dlT(b.last)}</span></div>`).join("")+"</details>";
+    }).join("");
+    if(dlFocus&&!dlLog.some(d=>d.attId===dlFocus)) h+='<div class="empty">لم يُحمَّل هذا المرفق بعد</div>';
+  } else if(dlTab==="user"){
+    const c={}; dlLog.forEach(d=>{ const b=c[d.userId]=c[d.userId]||{n:0,last:d.at}; b.n++; if(d.at>b.last) b.last=d.at; });
+    h+=dlUsers.map(u=>({u,c:c[u.id]||{n:0}})).sort((a,b)=>b.c.n-a.c.n).map(({u,c})=>`<div class="bd-row ${c.n?"":"bd-past"}"><b>${esc((u.firstName||"")+" "+(u.lastName||""))}</b><span>${esc(u.email||"")}</span><span>${c.n} تحميل</span><span>${c.last?dlT(c.last):"لم يحمّل بعد"}</span></div>`).join("")||'<div class="empty">لا متكوّنون</div>';
+  } else h+=dlLog.slice(0,200).map(d=>`<div class="bd-row"><span>${dlT(d.at)}</span><b>${esc(d.userName||"")}</b><span>${d.kind==="summary"?"📄":"📎"} ${esc(d.attName||"")}</span></div>`).join("");
+  document.getElementById("dlBody").innerHTML=h;
+}
+const _al5=afterLogin; afterLogin=async function(){ await _al5(); if(await loadDl()===true){ const y=scrollY; renderContent(); scrollTo(0,y); } };
 </script>
 </body>
 </html>

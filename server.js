@@ -37,6 +37,7 @@ app.use((req, res, next) => {
 app.use("/api/auth", express.json({ limit: "50kb" }));
 app.use("/api/issues", express.json({ limit: "100kb" }));
 app.use("/api/board", express.json({ limit: "300kb" }));
+app.use("/api/downloads", express.json({ limit: "20kb" }));
 app.use(express.json({ limit: "25mb" }));
 app.use("/api/auth", (req, res, next) => {
   for (const k in (req.body || {})) if (typeof req.body[k] !== "string") return res.status(400).json({ error: "طلب غير صالح" });
@@ -393,6 +394,29 @@ app.put("/api/board", auth, adminOnly, async (req, res) => {
   const { error } = await supabase.from("board").upsert({ id: "main", data: d });
   if (error) return res.status(500).json({ error: "تعذّر الحفظ — تأكد من إنشاء جدول board في Supabase" });
   res.json(d);
+});
+
+/* ============ تسجيل تحميلات المرفقات والملخصات ============ */
+app.use("/api/downloads", rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, message: { error: "طلبات كثيرة" } }));
+app.post("/api/downloads", auth, async (req, res) => {
+  try {
+    const b = req.body || {}, s = (v, n) => String(v == null ? "" : v).slice(0, n);
+    if (!b.attId) return res.status(400).json({ error: "طلب غير صالح" });
+    if (req.user.role !== "admin") {   // لا تُسجَّل تجارب المدير
+      await supabase.from("downloads").insert({
+        att_id: s(b.attId, 300), att_name: s(b.attName, 200), unit_id: s(b.unitId, 80), axis_id: s(b.axisId, 80),
+        kind: b.kind === "summary" ? "summary" : "attachment",
+        user_id: req.user.id, user_name: `${req.user.first_name || ""} ${req.user.last_name || ""}`.trim(), user_email: req.user.email
+      });
+    }
+    res.json({ ok: true });
+  } catch { res.json({ ok: false }); }
+});
+app.get("/api/downloads", auth, adminOnly, async (req, res) => {
+  const { data, error } = await supabase.from("downloads").select("*").order("created_at", { ascending: false }).limit(3000);
+  if (error) return res.status(500).json({ error: "تأكد من إنشاء جدول downloads في Supabase" });
+  res.json(data.map(d => ({ attId: d.att_id, attName: d.att_name, unitId: d.unit_id, axisId: d.axis_id, kind: d.kind,
+    userId: d.user_id, userName: d.user_name, userEmail: d.user_email, at: d.created_at })));
 });
 
 app.get("*", (req, res) => {
