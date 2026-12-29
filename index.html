@@ -224,6 +224,20 @@
   .bd-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--card);font-size:13px}
   .bd-row b{min-width:110px}.bd-left{font-weight:800;color:#b8860b}.bd-past{opacity:.55}
   body.dark .bd-urgent{background:#3a1a17}body.dark .bd-tab:not(.on){color:#a8e0c4}
+
+  /* محرر العناصر الغني */
+  .rt-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .rt-bar button{padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit;font-size:12px}
+  .rt-edit{min-height:170px;max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--card);line-height:1.9}
+  .rt{line-height:1.9}.rt p{margin:4px 0}.rt ul,.rt ol{margin:4px 24px}
+  .rt h3,.rt h4{margin:10px 0 4px;color:var(--green-d)}
+  .rt table{border-collapse:collapse;width:100%;margin:6px 0}.rt td,.rt th{border:1px solid var(--border);padding:5px 8px;vertical-align:top}
+  .rt details{border:1px solid var(--border);border-radius:10px;padding:6px 12px;margin:6px 0;background:var(--card)}
+  .rt summary{font-weight:700;cursor:pointer;color:var(--green-d)}
+  .rt-item{padding:4px 2px;font-weight:700;color:var(--green-d)}
+  body.dark .rt *{color:inherit!important;background:transparent!important}
+  body.dark .rt a{color:#8fd4b0!important}body.dark .rt h3,body.dark .rt h4,body.dark .rt summary,body.dark .rt-item{color:#a8e0c4!important}
+  body.dark .rt-edit{background:#1d2a22}
 </style>
 </head>
 <body>
@@ -404,7 +418,12 @@
   <h3 id="axisModalTitle">إضافة محور</h3><input type="hidden" id="axisEditId">
   <div class="field"><label>الرقم</label><input id="axisNum"></div>
   <div class="field"><label>الموضوع</label><input id="axisTitle"></div>
-  <div class="field"><label>العناصر (سطر لكل عنصر)</label><textarea id="axisElements"></textarea></div>
+  <div class="field"><label>العناصر الأساسية <small style="font-weight:400;color:var(--muted)">— الصق من Word بتنسيقه، و«➕ عنصر بملخص» تضيف عنواناً وملخصاً قابلاً للطي</small></label>
+    <div class="rt-bar"><button type="button" onclick="rtCmd('bold')"><b>B</b></button><button type="button" onclick="rtCmd('italic')"><i>I</i></button><button type="button" onclick="rtCmd('underline')"><u>U</u></button>
+      <button type="button" onclick="rtCmd('insertUnorderedList')">• قائمة</button><button type="button" onclick="rtCmd('insertOrderedList')">1. قائمة</button>
+      <button type="button" onclick="rtElement()">➕ عنصر بملخص</button><button type="button" onclick="rtCmd('removeFormat')">🧹 مسح التنسيق</button></div>
+    <div id="axisElementsRt" class="rt rt-edit" contenteditable="true" dir="rtl"></div>
+    <textarea id="axisElements" style="display:none"></textarea></div>
   <div class="field"><label>الكفاءات (سطر لكل كفاءة)</label><textarea id="axisComp"></textarea></div>
   <div class="field"><label>المدة</label><input id="axisDur"></div>
   <div class="field"><label>التقويم (سطر لكل بند)</label><textarea id="axisEval"></textarea></div>
@@ -416,7 +435,8 @@
 <div class="modal-back" id="attModal"><div class="modal">
   <h3>إرفاق ملف</h3><input type="hidden" id="attAxisId">
   <div class="field"><label>اختر الملف (صور، فيديو، PDF، Word)</label>
-  <input type="file" id="attFile" accept="image/*,video/*,.pdf,.doc,.docx"></div>
+  <input type="file" id="attFile" accept="image/*,video/*,.pdf,.doc,.docx">
+      <div class="hint" style="margin-top:6px">الملفات حتى 4 ميغابايت تُحفظ مع الوحدة، والأكبر (حتى 50 ميغابايت) تُرفع إلى مخزن الملفات وقد يستغرق ذلك وقتاً.</div></div>
   <p class="hint">حوّل PowerPoint/Excel إلى PDF أولاً.</p>
   <div class="modal-actions"><button class="btn" onclick="closeModal('attModal')">إلغاء</button>
   <button class="btn btn-primary" onclick="saveAttachment()">إرفاق</button></div>
@@ -801,7 +821,7 @@ function renderContent(){
         <button class="btn btn-red" style="padding:4px 9px;font-size:11.5px" onclick="deleteAxis('${u.id}','${a.id}')">🗑</button>`:''}
       </div>
       <div class="axis-body">
-        <span class="lbl">العناصر الأساسية</span><div>${nl2li(a.elements)}</div>
+        <span class="lbl">العناصر الأساسية</span><div>${renderEl(a)}</div>
         <span class="lbl">الكفاءات المستهدفة</span><div>${nl2li(a.comp)}</div>
         <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
           <div><span class="lbl">المدة</span><span class="badge">${esc(a.dur||"—")}</span></div>
@@ -1004,7 +1024,8 @@ function showPanorama(items, title){
   else{
     body.innerHTML = '<div class="panorama">'+items.map(it=>{
       const a = it.att; let media = "";
-      if(a.mime && a.mime.startsWith("image/")) media = `<img src="${a.data}">`;
+      if(a.path) media = `<div style="height:150px;display:grid;place-items:center;color:#888;text-align:center">${esc(a.kind)}<br><small>${((a.size||0)/1048576).toFixed(1)} MB</small></div>`;
+      else if(a.mime && a.mime.startsWith("image/")) media = `<img src="${a.data}">`;
       else if(a.mime && a.mime.startsWith("video/")) media = `<video controls src="${a.data}"></video>`;
       else if(a.kind==="PDF") media = `<iframe src="${a.data}" style="width:100%;height:150px;border:0"></iframe>`;
       else if(["DOC","DOCX"].includes(a.kind)) media = `<div style="padding:8px;font-size:11.5px;height:150px;overflow:auto;background:#f7faf8">${esc(a.text||"(نص Word)")}</div>`;
@@ -1012,7 +1033,7 @@ function showPanorama(items, title){
       return `<div class="pano-item">${media}
         <div class="pano-name">${esc(a.name)}</div>
         <div class="pano-kind">${esc(it.ctx)}</div>
-        <div style="padding:0 8px 8px"><a href="${a.data}" download="${esc(a.name)}" data-dlk="${bq(attKey(a))}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
+        <div style="padding:0 8px 8px">${a.path?`<button class="btn btn-ghost sm" onclick="dlByPath('${a.path}','preview')">👁 فتح</button> <button class="btn btn-ghost sm" onclick="dlByPath('${a.path}','download')">⬇ تحميل</button>`:""}<a ${a.path?'style="display:none" ':""}href="${a.data}" download="${esc(a.name)}" data-dlk="${bq(attKey(a))}" class="btn btn-ghost" style="display:inline-block;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:11px">⬇ تحميل</a></div>
       </div>`;
     }).join("")+'</div>';
   }
@@ -1076,7 +1097,7 @@ function buildSummaryHTML(list=units, withNotes=false){
     html += `<h3>المحاور</h3><table><tr><th>الرقم</th><th>الموضوع</th><th>العناصر</th><th>الكفاءات</th><th>المدة</th><th>التقويم</th></tr>`;
     (u.axes||[]).forEach(a=>{
       html += `<tr><td>${esc(a.num||"")}</td><td>${esc(a.title||"")}</td>
-      <td>${esc(a.elements||"").replace(/\n/g,"<br>")}</td>
+      <td>${a.elementsHtml?cleanHtml(a.elementsHtml):esc(a.elements||"").replace(/\n/g,"<br>")}</td>
       <td>${esc(a.comp||"").replace(/\n/g,"<br>")}</td>
       <td>${esc(a.dur||"")}</td>
       <td>${esc(a.eval||"").replace(/\n/g,"<br>")}</td></tr>`;
@@ -1582,7 +1603,7 @@ const _al4=afterLogin; afterLogin=async function(){
 <script>
 /* تتبّع تحميلات المرفقات والملخصات */
 let dlLog=[], dlTab="att", dlFocus=null, dlUsers=[];
-const attKey=a=>(a.name||"")+"|"+((a.data||"").length);
+const attKey=a=>a.path||(a.name||"")+"|"+((a.data||"").length);
 function attLoc(key){ for(const u of units) for(const x of (u.axes||[])) for(const t of (x.atts||[])) if(attKey(t)===key) return {unitId:u.id,axisId:x.id,u:u.title,x:x.title}; return {}; }
 function trackAtt(key,name,loc){
   if(!currentUser||currentUser.role==="admin") return;
@@ -1591,7 +1612,7 @@ function trackAtt(key,name,loc){
 }
 document.addEventListener("click",e=>{ const l=e.target.closest&&e.target.closest("a[data-dlk]"); if(l) trackAtt(l.dataset.dlk,l.getAttribute("download")); });
 const _dA=downloadAtt; downloadAtt=function(unitId,axisId,i){
-  const t=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i]; trackAtt(attKey(t),t.name,{unitId,axisId}); _dA(unitId,axisId,i);
+  const t=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i]; if(t.path) return dlStorage(t,unitId,axisId); trackAtt(attKey(t),t.name,{unitId,axisId}); _dA(unitId,axisId,i);
 };
 const _dU=downloadUnitDoc; downloadUnitDoc=function(id){
   const u=units.find(x=>x.id===id);
@@ -1636,6 +1657,152 @@ function renderDl(){
   document.getElementById("dlBody").innerHTML=h;
 }
 const _al5=afterLogin; afterLogin=async function(){ await _al5(); if(await loadDl()===true){ const y=scrollY; renderContent(); scrollTo(0,y); } };
+</script>
+<script>
+/* ملفات كبيرة (حتى 50 ميغابايت) في مخزن Supabase Storage */
+const INLINE_MAX=4*1048576, FILE_MAX=50*1048576;
+function putFile(file,onp){
+  return new Promise((ok,no)=>{
+    const x=new XMLHttpRequest(); x.open("PUT","/api/files");
+    x.setRequestHeader("Authorization","Bearer "+token); x.setRequestHeader("Content-Type","application/octet-stream");
+    x.setRequestHeader("X-File-Name",encodeURIComponent(file.name)); x.setRequestHeader("X-File-Type",file.type||"application/octet-stream");
+    x.upload.onprogress=e=>{ if(e.lengthComputable) onp(Math.round(e.loaded/e.total*100)); };
+    x.onload=()=>{ let j={}; try{ j=JSON.parse(x.responseText); }catch{} (x.status>=200&&x.status<300)?ok(j):no(new Error(j.error||("خطأ "+x.status))); };
+    x.onerror=()=>no(new Error("انقطع الاتصال أثناء الرفع")); x.send(file);
+  });
+}
+const _sa=saveAttachment; saveAttachment=async function(){
+  const f=document.getElementById("attFile").files[0];
+  if(!f||f.size<=INLINE_MAX) return _sa();
+  const [unitId,axisId]=document.getElementById("attAxisId").value.split("|"), ext=f.name.split(".").pop().toLowerCase();
+  if(f.size>FILE_MAX){ toast("⚠️ الملف يتجاوز 50 ميغابايت"); return; }
+  if(["ppt","pptx","xls","xlsx"].includes(ext)){ toast("⚠️ حوّل إلى PDF أولاً"); return; }
+  try{
+    let last=-1; toast("⏳ جارٍ رفع الملف…");
+    const r=await putFile(f,p=>{ if(p!==last){ last=p; toast("⏳ جارٍ الرفع "+p+"%"); } });
+    const u=units.find(x=>x.id===unitId);
+    u.axes.find(x=>x.id===axisId).atts.push({id:uid(),name:f.name,kind:ext.toUpperCase(),mime:f.type,path:r.path,size:r.size});
+    await api("/api/units/"+unitId,"PUT",{axes:u.axes});
+    closeModal("attModal"); renderContent(); toast("📎 تم الإرفاق");
+  }catch(e){ toast("⚠️ "+e.message); }
+};
+const _ra=removeAtt; removeAtt=async function(unitId,axisId,idx){
+  const ax=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId), att=ax.atts[idx];
+  await _ra(unitId,axisId,idx);
+  if(att&&att.path&&!ax.atts.includes(att)) api("/api/files?path="+encodeURIComponent(att.path),"DELETE").catch(()=>{});
+};
+async function dlStorage(t,unitId,axisId,mode){
+  const w=mode==="preview"?window.open("about:blank","_blank"):null;
+  try{
+    const r=await api("/api/files/url","POST",{path:t.path,name:t.name,unitId:unitId||"",axisId:axisId||"",mode:mode||"download"});
+    if(w){ w.location.href=r.url; return; }
+    const l=document.createElement("a"); l.href=r.url; l.download=t.name; document.body.appendChild(l); l.click(); l.remove();
+  }catch(e){ if(w) w.close(); toast("⚠️ "+e.message); }
+}
+function dlByPath(path,mode){ const loc=attLoc(path); const u=units.find(x=>x.id===loc.unitId), x=u&&u.axes.find(a=>a.id===loc.axisId), t=x&&x.atts.find(a=>a.path===path); if(t) dlStorage(t,loc.unitId,loc.axisId,mode); }
+const _pA=previewAtt; previewAtt=function(unitId,axisId,i){
+  const t=units.find(x=>x.id===unitId).axes.find(x=>x.id===axisId).atts[i];
+  return t.path?dlStorage(t,unitId,axisId,"preview"):_pA(unitId,axisId,i);
+};
+</script>
+<script>
+/* منع تكرار الحفظ عند النقر المزدوج أو بطء الخادم */
+const _busy={};
+function guarded(name,fn,btnSel){
+  return async function(...a){
+    if(_busy[name]) return; _busy[name]=true;
+    const b=[...document.querySelectorAll(btnSel)]; b.forEach(x=>x.disabled=true);
+    try{ return await fn.apply(this,a); } finally{ _busy[name]=false; b.forEach(x=>x.disabled=false); }
+  };
+}
+saveUnit=guarded("unit",saveUnit,"#unitModal .btn-primary");
+submitIssue=guarded("issue",submitIssue,"#issueModal .btn-primary");
+
+/* تنظيف HTML الملصوق (من Word وغيره): قائمة بيضاء صارمة */
+const RT_TAGS=new Set("P BR B STRONG I EM U UL OL LI H3 H4 TABLE THEAD TBODY TR TD TH SPAN DIV BLOCKQUOTE SUB SUP HR A".split(" "));
+const RT_DROP=new Set("SCRIPT STYLE META LINK XML TITLE HEAD IFRAME OBJECT EMBED SVG MATH IMG VIDEO AUDIO FORM INPUT BUTTON TEXTAREA SELECT NOSCRIPT TEMPLATE".split(" "));
+const RT_STYLE=new Set(["color","background-color","text-align","font-weight","font-style","text-decoration"]);
+function rtStyle(s){ return s.split(";").map(d=>{ const i=d.indexOf(":"); if(i<0) return ""; const k=d.slice(0,i).trim().toLowerCase(), v=d.slice(i+1).trim();
+  return RT_STYLE.has(k)&&/^[#a-z0-9(),.%\s-]+$/i.test(v)&&!/url|expression|var\(/i.test(v)?k+":"+v:""; }).filter(Boolean).join(";"); }
+function wordLists(doc){
+  doc.body.querySelectorAll("p,div").forEach(p=>{
+    const st=p.getAttribute("style")||""; if(!/mso-list:\s*l\d/i.test(st)||/mso-list:\s*ignore/i.test(st)) return;
+    const ig=p.querySelector('[style*="mso-list"]'), mk=(ig?ig.textContent:"").replace(/\u00a0/g,"").trim(); if(ig) ig.remove();
+    const tag=/^[0-9\u0660-\u0669]+[.)]?$|^[a-zA-Z\u0621-\u064A][.)]$/.test(mk)?"OL":"UL";
+    let list=p.previousElementSibling;
+    if(!(list&&list.dataset&&list.dataset.wl===tag)){ list=doc.createElement(tag); list.dataset.wl=tag; p.before(list); }
+    const li=doc.createElement("li"); li.innerHTML=p.innerHTML; list.append(li); p.remove();
+  });
+}
+function cleanHtml(html){
+  const doc=new DOMParser().parseFromString("<body>"+(html||"")+"</body>","text/html");
+  wordLists(doc);
+  const walk=node=>{ [...node.childNodes].forEach(ch=>{
+    if(ch.nodeType===8){ ch.remove(); return; }
+    if(ch.nodeType!==1) return;
+    const tag=ch.tagName.toUpperCase();
+    if(RT_DROP.has(tag)||/mso-list:\s*ignore/i.test(ch.getAttribute("style")||"")){ ch.remove(); return; }
+    walk(ch);
+    if(!RT_TAGS.has(tag)){ ch.replaceWith(...ch.childNodes); return; }
+    const st=rtStyle(ch.getAttribute("style")||""), href=ch.getAttribute("href")||"", cs=ch.getAttribute("colspan")||"", rs=ch.getAttribute("rowspan")||"";
+    [...ch.attributes].forEach(x=>ch.removeAttribute(x.name));
+    if(st) ch.setAttribute("style",st);
+    if(tag==="A"){ if(/^https?:\/\//i.test(href)){ ch.setAttribute("href",href); ch.setAttribute("target","_blank"); ch.setAttribute("rel","noopener noreferrer"); } else ch.replaceWith(...ch.childNodes); }
+    if(tag==="TD"||tag==="TH"){ if(/^\d{1,2}$/.test(cs)) ch.setAttribute("colspan",cs); if(/^\d{1,2}$/.test(rs)) ch.setAttribute("rowspan",rs); }
+  }); };
+  walk(doc.body);
+  doc.body.querySelectorAll("p").forEach(p=>{ if(!p.textContent.replace(/\u00a0/g,"").trim()&&!p.querySelector("table")) p.remove(); });
+  return doc.body.innerHTML.trim();
+}
+function rtLines(html){
+  const d=new DOMParser().parseFromString("<body>"+html+"</body>","text/html"), out=[];
+  d.body.querySelectorAll("p,li,h3,h4,blockquote,tr,div").forEach(n=>{
+    if(n.querySelector("p,li,h3,h4,tr,div,blockquote")) return;
+    const t=(n.tagName==="TR"?[...n.children].map(c=>c.textContent.trim()).join(" | "):n.textContent).replace(/\s+/g," ").trim(); if(t) out.push(t);
+  });
+  if(!out.length){ const t=d.body.textContent.trim(); if(t) out.push(t); }
+  return out.join("\n");
+}
+const textToHtml=t=>"<ul>"+t.split("\n").filter(x=>x.trim()).map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul>";
+function renderEl(a){
+  if(!a.elementsHtml) return nl2li(a.elements);
+  const d=new DOMParser().parseFromString("<body>"+cleanHtml(a.elementsHtml)+"</body>","text/html"), parts=[]; let cur=null;
+  const flush=()=>{ if(!cur) return; parts.push(cur.n.length?`<details class="rt-el"><summary>${esc(cur.t)}</summary>${cur.n.join("")}</details>`:`<div class="rt-item">▪ ${esc(cur.t)}</div>`); cur=null; };
+  [...d.body.childNodes].forEach(n=>{
+    if(n.nodeType===1&&n.tagName==="H4"){ flush(); cur={t:n.textContent.trim()||"عنصر",n:[]}; return; }
+    const h=n.nodeType===1?n.outerHTML:(n.nodeType===3&&n.textContent.trim()?"<p>"+esc(n.textContent)+"</p>":"");
+    if(cur) cur.n.push(h); else parts.push(h);
+  });
+  flush(); return '<div class="rt">'+parts.join("")+"</div>";
+}
+/* المحرر */
+const rtBox=()=>document.getElementById("axisElementsRt");
+function rtCmd(c){ rtBox().focus(); document.execCommand(c,false,null); }
+function rtElement(){ rtBox().focus(); document.execCommand("insertHTML",false,"<h4>عنوان العنصر</h4><p>ملخص العنصر…</p>"); }
+rtBox().addEventListener("paste",e=>{
+  e.preventDefault();
+  const cd=e.clipboardData||window.clipboardData; let h=cd.getData("text/html");
+  if(h){ const m=/<!--StartFragment-->([\s\S]*?)<!--EndFragment-->/i.exec(h); if(m) h=m[1]; document.execCommand("insertHTML",false,cleanHtml(h)); }
+  else document.execCommand("insertHTML",false,cleanHtml(cd.getData("text/plain").split(/\r?\n/).filter(x=>x.trim()).map(l=>"<p>"+esc(l)+"</p>").join("")));
+});
+const _oam=openAxisModal; openAxisModal=function(unitId,axisId){
+  _oam(unitId,axisId);
+  const u=units.find(x=>x.id===(unitId||activeUnitId)), a=axisId&&u&&u.axes.find(x=>x.id===axisId);
+  rtBox().innerHTML=a?(a.elementsHtml?cleanHtml(a.elementsHtml):(a.elements?textToHtml(a.elements):"")):"";
+};
+saveAxis=guarded("axis",async function(){
+  const unitId=document.getElementById("axisModal").dataset.unitId, u=units.find(x=>x.id===unitId), id=document.getElementById("axisEditId").value;
+  const html=cleanHtml(rtBox().innerHTML), lines=rtLines(html), g=k=>document.getElementById(k).value.trim();
+  const data={num:g("axisNum"),title:g("axisTitle"),elements:lines,elementsHtml:lines?html:"",comp:g("axisComp"),dur:g("axisDur"),eval:g("axisEval")};
+  if(!data.title){ toast("⚠️ الموضوع مطلوب"); return; }
+  const backup=JSON.stringify(u.axes);
+  try{
+    if(id){ const i=u.axes.findIndex(x=>x.id===id); u.axes[i]={...u.axes[i],...data}; } else u.axes.push({id:uid(),atts:[],...data});
+    toast("⏳ جارٍ الحفظ…");
+    await api("/api/units/"+unitId,"PUT",{axes:u.axes});
+    closeModal("axisModal"); renderContent(); renderUnits(); toast("✅ تم حفظ المحور");
+  }catch(e){ u.axes=JSON.parse(backup); toast("⚠️ "+e.message); }
+},"#axisModal .btn-primary");
 </script>
 </body>
 </html>

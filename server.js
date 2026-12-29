@@ -295,10 +295,19 @@ app.get("/api/units", auth, async (req, res) => {
   res.json((data || []).map(u => ({ ...u.data, id: u.id })));
 });
 
+// ذاكرة قصيرة لمنع تكرار الطلب نفسه عند النقر المزدوج أو بطء الشبكة
+const RECENT = new Map();
+const recent = (k, ms) => { const r = RECENT.get(k); return r && Date.now() - r.t < ms ? r.v : null; };
+const remember = (k, v) => { RECENT.set(k, { t: Date.now(), v }); if (RECENT.size > 300) for (const [x, r] of RECENT) if (Date.now() - r.t > 120000) RECENT.delete(x); };
+
 app.post("/api/units", auth, adminOnly, async (req, res) => {
+  const dupKey = `unit|${req.user.id}|${String(req.body.title || "").trim()}`;
+  const dup = recent(dupKey, 30000);
+  if (dup) return res.json(dup);
   const id = req.body.id || "unit_" + Date.now().toString(36);
   const unit = { ...req.body, id };
   await supabase.from("units").upsert({ id, data: unit });
+  remember(dupKey, unit);
   res.json(unit);
 });
 
@@ -359,13 +368,19 @@ app.get("/api/issues", auth, async (req, res) => {
 
 app.post("/api/issues", auth, async (req, res) => {
   const { subject, message } = req.body;
-  if (!subject || !message) return res.status(400).json({ error: "الموضوع والرسالة مطلوبان" });
+  if (typeof subject !== "string" || typeof message !== "string" || !subject.trim() || !message.trim())
+    return res.status(400).json({ error: "الموضوع والرسالة مطلوبان" });
+  const dupKey = `issue|${req.user.id}|${subject.trim()}|${message.trim()}`;
+  const dup = recent(dupKey, 60000);
+  if (dup) return res.json(dup);
   const id = "issue_" + Date.now().toString(36);
   await supabase.from("issues").insert({
     id, user_id: req.user.id, user_name: `${req.user.first_name} ${req.user.last_name}`,
     user_email: req.user.email, subject: subject.trim(), message: message.trim()
   });
-  res.json({ id, subject: subject.trim(), message: message.trim(), status: "pending" });
+  const out = { id, subject: subject.trim(), message: message.trim(), status: "pending" };
+  remember(dupKey, out);
+  res.json(out);
 });
 
 app.put("/api/issues/:id", auth, adminOnly, async (req, res) => {
@@ -397,7 +412,7 @@ app.put("/api/board", auth, adminOnly, async (req, res) => {
 });
 
 /* ============ تسجيل تحميلات المرفقات والملخصات ============ */
-app.use("/api/downloads", rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, message: { error: "طلبات كثيرة" } }));
+app.use(["/api/downloads", "/api/files/url"], rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, message: { error: "طلبات كثيرة" } }));
 app.post("/api/downloads", auth, async (req, res) => {
   try {
     const b = req.body || {}, s = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -417,6 +432,43 @@ app.get("/api/downloads", auth, adminOnly, async (req, res) => {
   if (error) return res.status(500).json({ error: "تأكد من إنشاء جدول downloads في Supabase" });
   res.json(data.map(d => ({ attId: d.att_id, attName: d.att_name, unitId: d.unit_id, axisId: d.axis_id, kind: d.kind,
     userId: d.user_id, userName: d.user_name, userEmail: d.user_email, at: d.created_at })));
+});
+
+/* ============ ملفات كبيرة في Supabase Storage (حتى 50 ميغابايت) ============ */
+const FILE_BUCKET = "attachments", FILE_MAX = 50 * 1024 * 1024, FILE_RE = /^\d{10,}_[a-f0-9]{12}\.[a-z0-9]{1,8}$/;
+app.put("/api/files", auth, adminOnly, express.raw({ type: () => true, limit: "52mb" }), async (req, res) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "ملف فارغ" });
+    if (req.body.length > FILE_MAX) return res.status(413).json({ error: "الحد الأقصى 50 ميغابايت" });
+    let name = "file"; try { name = decodeURIComponent(String(req.headers["x-file-name"] || "file")); } catch {}
+    const ext = ((name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8)) || "bin";
+    const path = `${Date.now()}_${crypto.randomBytes(6).toString("hex")}.${ext}`;
+    const { error } = await supabase.storage.from(FILE_BUCKET).upload(path, req.body, {
+      contentType: String(req.headers["x-file-type"] || "application/octet-stream").slice(0, 100), upsert: false });
+    if (error) return res.status(500).json({ error: "تعذّر رفع الملف: " + error.message });
+    res.json({ path, size: req.body.length });
+  } catch { res.status(500).json({ error: "تعذّر رفع الملف" }); }
+});
+app.delete("/api/files", auth, adminOnly, async (req, res) => {
+  const p = String(req.query.path || "");
+  if (!FILE_RE.test(p)) return res.status(400).json({ error: "مسار غير صالح" });
+  await supabase.storage.from(FILE_BUCKET).remove([p]);
+  res.json({ ok: true });
+});
+// رابط مؤقت (دقيقتان) للتحميل أو المعاينة، ويُسجَّل التحميل هنا في الخادم
+app.post("/api/files/url", auth, async (req, res) => {
+  try {
+    const b = req.body || {}, p = String(b.path || "");
+    if (!FILE_RE.test(p)) return res.status(400).json({ error: "مسار غير صالح" });
+    const name = String(b.name || "file").slice(0, 200), dl = b.mode !== "preview";
+    const { data, error } = await supabase.storage.from(FILE_BUCKET).createSignedUrl(p, 120, dl ? { download: name } : undefined);
+    if (error || !data) return res.status(404).json({ error: "الملف غير موجود" });
+    if (dl && req.user.role !== "admin") {   // يُسجَّل التحميل فقط بعد التأكد من وجود الملف
+      await supabase.from("downloads").insert({ att_id: p, att_name: name, unit_id: String(b.unitId || "").slice(0, 80), axis_id: String(b.axisId || "").slice(0, 80),
+        kind: "attachment", user_id: req.user.id, user_name: `${req.user.first_name || ""} ${req.user.last_name || ""}`.trim(), user_email: req.user.email });
+    }
+    res.json({ url: data.signedUrl });
+  } catch { res.status(500).json({ error: "تعذّر إنشاء رابط التحميل" }); }
 });
 
 app.get("*", (req, res) => {
